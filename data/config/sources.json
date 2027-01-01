@@ -285,5 +285,45 @@
   "termsRead": false,
   "about": "Postal rates as the finance minister announced them. Only years where a later speech confirms the earlier rate are used, and years when the rate changed are left out.",
   "check": "No terms page read."
+ },
+ "fao": {
+  "name": "FAO, FAOSTAT Producer Prices",
+  "url": "https://www.fao.org/faostat/en/#data/PP",
+  "retrieved": "2027-01-01",
+  "tier": "official",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "termsRead": false,
+  "about": "What farmers were paid for a kilo, averaged over the year and reported by each government. Shops charged more. Years before 1991 come from FAO's price archive. We leave out FAO's own estimates."
+ },
+ "eurostat": {
+  "name": "Eurostat, Electricity prices for households (nrg_pc_204)",
+  "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
+  "retrieved": "2027-01-01",
+  "tier": "official",
+  "licence": "CC BY 4.0 (Commission reuse policy)",
+  "licenceUrl": "https://commission.europa.eu/legal-notice_en",
+  "termsRead": false,
+  "about": "Average price with all taxes for a home of ordinary size. Up to 2006 that means 3,500 kWh a year, from 2007 it means 2,500 to 5,000 kWh. Early years were published in ECU and are turned back at that year's rate."
+ },
+ "fpma": {
+  "name": "FAO, Food Price Monitoring and Analysis",
+  "url": "https://fpma.fao.org/giews/fpmat4/",
+  "retrieved": "2027-01-01",
+  "tier": "official",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "termsRead": false,
+  "about": "Shop prices collected by national statistics offices and passed on by the FAO. The town is printed on the line unless it is a national average."
+ },
+ "pump": {
+  "name": "World Bank: GIZ fuel price survey (1991-2016) and Global Fuel Prices Database (today)",
+  "url": "https://datacatalog.worldbank.org/search/dataset/0066829/global-fuel-prices-database",
+  "retrieved": "2027-01-01",
+  "tier": "official",
+  "licence": "CC BY 4.0 (survey), Open Database License (database)",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "termsRead": false,
+  "about": "The old price is what one litre cost in the middle of November, surveyed every two or three years. It was published in dollars and is turned back at that month's official rate. Today's price is the newest month in the database. We only use a country when the two sources agree where they meet, around 2016."
  }
 }

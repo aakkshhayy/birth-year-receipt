@@ -12,7 +12,7 @@ from pathlib import Path
 import openpyxl, xlrd
 ROOT = Path(__file__).resolve().parents[1]; RAW = Path(os.environ.get('RAW_DIR', ROOT / 'data/raw')); OUT = Path(os.environ.get('SERIES_DIR', ROOT / 'data/series'))  # the two settings let you try new downloads without touching the finished data
 OUT.mkdir(exist_ok=True); COUNT = [0]; EMPTY = []
-TODAY = max(v['retrieved'] for v in json.loads((ROOT / 'data/config/sources.json').read_text()).values()); YEAR = int(TODAY[:4])  # the newest "retrieved" date: one setting for every year limit here, in build_data.py and in the site build
+TODAY = max(v['retrieved'] for v in json.loads((ROOT / 'data/config/sources.json').read_text()).values()); YEAR = int(TODAY[:4]); OPEN = YEAR - (TODAY[5:7] < '04')  # TODAY is the newest "retrieved" date: one setting for every year limit here, in build_data.py and in the site build. OPEN is the newest year with prices, which may still be incomplete
 MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
 def num(x):
@@ -67,7 +67,7 @@ def wfp():
         y = f[-8:-4]
         for r in csv.DictReader(open(f)):
             k = '|'.join((r['iso3'], r['market'], r['commodity'], r['unit'], r['currency']))
-            if int(r['months']) >= (6 if int(y) < YEAR else 3): d[k][y] = round(float(r['mean']), 4)
+            if int(r['months']) >= (6 if int(y) < OPEN else 3): d[k][y] = round(float(r['mean']), 4)
     (OUT / '_wfp.json').write_text(json.dumps({k: v for k, v in d.items() if len(v) >= 6})); print('wfp', len(d))
 def ec_oil():
     ws = openpyxl.load_workbook(RAW / 'ec/oil_bulletin_history.xlsx', read_only=True, data_only=True)['Prices with taxes']
@@ -338,10 +338,101 @@ def nigeria():
     m['2015-11'], m['2015-12'] = 115.35, 119.61   # row of the July 2016 report (id 430), where both months are printed
     m['2025-03'] = 1261.65; m['2025-08'] = 988.25  # restated in the April 2025 and September 2025 reports
     (RAW / 'nbs/pms_monthly_full.json').write_text(json.dumps(dict(sorted(m.items())), indent=0)); monthly('ng_petrol', 'nbs', 'NGN', m)
+# ---------- worldwide sources that fill thin receipts ----------
+def jsonstat(path):
+    """Eurostat's format: one long list of numbers, with the position giving country, currency, band and period"""
+    d = json.loads(path.read_text()); names = [{v: k for k, v in d['dimension'][i]['category']['index'].items()} for i in d['id']]
+    for k, v in d['value'].items():
+        k = int(k); key = []
+        for n in reversed(d['size']): key.append(k % n); k //= n
+        yield {i: names[j][x] for j, (i, x) in enumerate(zip(d['id'], reversed(key)))}, v
+def faostat():
+    """What farmers were paid, in the money each country reported. Official figures only (flag A), no FAO estimates."""
+    from babel.core import get_global
+    keep = {i['code'] for i in json.loads((RAW.parent / 'config/farm.json').read_text())['items']}; iso = get_global('territory_aliases'); out = defaultdict(lambda: defaultdict(dict))
+    for z, n in (('archive', 'PricesArchive_E_All_Data_(Normalized).csv'), ('prices', 'Prices_E_All_Data_(Normalized).csv')):
+        for r in csv.DictReader(io.TextIOWrapper(zipfile.ZipFile(RAW / f'faostat/{z}.zip').open(n), encoding='utf-8-sig', errors='replace')):
+            unit = {'Producer Price (LCU/tonne)': 'l', 'Producer Price (SLC/tonne)': 's'}.get(r['Element']); cc = iso.get(r['Area Code (M49)'].strip("'"))
+            if unit and r['Item Code'] in keep and cc and len(cc) == 1 and r['Flag'] == 'A' and r.get('Months', 'Annual value') == 'Annual value' and float(r['Value']) > 0: out[cc[0]][r['Item Code']].setdefault(r['Year'], {})[unit] = float(r['Value'])
+    (OUT / '_fao.json').write_text(json.dumps({c: {i: y for i, y in v.items() if len(y) >= 10 and max(y) >= str(YEAR - 5)} for c, v in out.items()})); print('fao', len(out))
+def pump():
+    """Petrol: the GIZ survey (one November price per survey year, in US$) up to 2016, and the World Bank's monthly pump prices for what it costs now.
+    Both cover November 2016. A country is kept only when they agree on that month, so a wrong unit, grade or exchange rate cannot slip through."""
+    import openpyxl
+    out = defaultdict(lambda: {'petrol': {}, 'nov': {}})
+    def rows(f):
+        for r in json.loads((RAW / f'giz/{f}.json').read_text())['source']['data']:
+            if r['value'] is not None: k = {v['concept']: v['id'] for v in r['variable']}; yield k['Country'], k['Time'], r['value']
+    for c, y, v in rows('petrol'): out[c]['petrol'][y[2:]] = v
+    for f in sorted((RAW / 'giz').glob('fx_????M11.json')):
+        y = f.stem[3:7]; avg = {c: v for c, _, v in rows(f'fx_{y}')}
+        for c, _, v in rows(f.stem):
+            if avg.get(c) and c in out: out[c]['nov'][y] = round(v / avg[c], 5)
+    wb = openpyxl.load_workbook(RAW / 'gfpd/fuel.xlsx', read_only=True, data_only=True); key = lambda x: re.sub(r'\W+', '', str(x).lower())
+    def sheet(name):
+        it = wb[name].iter_rows(values_only=True); h = next(it)
+        for r in it:
+            if r and r[0]: yield r, {c.strftime('%Y-%m'): v for c, v in zip(h, r) if isinstance(c, dt.datetime) and isinstance(v, (int, float)) and v > 0}
+    rate = {r[1]: m for r, m in sheet('Monthly ER - LC to USD')}; names = wb.sheetnames; code = {'kazakhstan': 'KAZ', 'moldova': 'MDA', 'mozambique': 'MOZ'}; pool = defaultdict(list)
+    for usd in (names[4], names[6]):
+        for r, _ in sheet(usd): code.setdefault(key(re.split(r'[(-]', r[0])[0]), r[2])
+    for lcu, usd in ((names[5], names[6]), (names[3], names[4])):  # 95 octane first, then regular
+        dollars = {key(r[0]): (r[5], m) for r, m in sheet(usd)}
+        for r, m in sheet(lcu):
+            if re.search(r'ex-refinery|excluding|refinery gate|contraband|fishermen|foreigners|ethanol gasoline|e85|subsidized', r[0], re.I) and not re.search('unsubsidized', r[0], re.I): continue
+            iso = code.get(key(re.split(r'[(-]', r[0])[0])); unit = str(r[3] if lcu == names[3] else r[1]).lower(); shown, d = dollars.get(key(r[0]), (None, {})); er = rate.get(iso, {}); last = max(m, default='')
+            if last < str(YEAR - 3): continue
+            div = 4.54609 if 'imperial' in unit else 3.785412 if 'gal' in unit else 1000 if 'fils' in unit else 100 if re.search('cent|pence|thebe|toea|usc', unit) else 1
+            q = [m[x] / er[x] / d[x] for x in sorted(m)[-24:] if x in d and isinstance(er.get(x), (int, float))]
+            if q:  # the file's own dollar column shows which unit the row is really in
+                q = sorted(q)[len(q) // 2]; fit = [z for z in (1, 3.785412, 4.54609, 100, 1000) if abs(q / z - 1) < .03]
+                if fit: div = fit[0]
+                elif not ('usd' in unit or 'us$' in unit or iso == 'SLE'): continue
+            sure = bool(q)
+            for z in (div, 4.54609) if 'gal' in unit and not q else (div,):  # some islands still mean the larger British gallon
+                pool[iso].append((shown == 1, r[0].strip(), 'USD' if ('usd' in unit or 'us$' in unit) else 'EUR' if 'eur' in unit else '', {k: v / z for k, v in m.items()}, last, sure))
+    for iso, g in out.items():
+        end = max(g['petrol'], default='0'); v16 = g['petrol'].get(end); best = None; far = lambda x: abs(int(x[:4]) * 12 + int(x[5:]) - int(end) * 12 - 11)
+        for shown, label, ccy, m, last, sure in pool.get(iso, []):
+            month = min((x for x in m if ccy == 'USD' or isinstance(rate.get(iso, {}).get(x), (int, float))), key=far, default=None)
+            if end < '2014' or not month or far(month) > 36 and not sure: continue
+            off = m[month] / (1 if ccy == 'USD' else rate[iso][month]) / v16 - 1; allow = .2 if far(month) < 2 else .35 if far(month) <= 36 and end == '2016' else .5  # a later month may really have been dearer
+            if abs(off) <= allow and (best is None or (abs(off) > .1, not shown, abs(off)) < (abs(best['off']) > .1, not best['shown'], abs(best['off']))): best = {'v': round(m[last], 5), 'd': last, 'c': ccy, 'label': label, 'off': round(off, 3), 'month': month, 'shown': shown}
+        g['now'] = best
+    (OUT / '_pump.json').write_text(json.dumps({c: v for c, v in out.items() if v['petrol']})); print('pump', len(out), 'with a price now', sum(bool(v['now']) for v in out.values()))
+def electricity():
+    """Household electricity, all taxes included, per kWh. Until 2006 the 3,500 kWh customer, published in ECU or euros; then the 2,500-5,000 kWh band in the country's own money."""
+    half = defaultdict(lambda: defaultdict(dict)); fix = {'EL': 'GR', 'UK': 'GB'}
+    for r, v in jsonstat(RAW / 'eurostat/electricity.json'):
+        kind = {('KWH3500', 'EUR'): 'eur', ('KWH2500-4999', 'NAC'): 'nac'}.get((r['nrg_cons'], r['currency']))
+        if kind and len(r['geo']) == 2: half[fix.get(r['geo'], r['geo'])][kind][r['time']] = v
+    out = {}
+    for c, k in half.items():
+        yr = lambda s: {y: (s[y + '-S1'] + s[y + '-S2']) / 2 for y in sorted({t[:4] for t in s}) if y + '-S1' in s and y + '-S2' in s}
+        n = k.get('nac', {})
+        if not n: continue
+        last = max(n); out[c] = {'eur': {y: v for y, v in yr(k.get('eur', {})).items() if y < '2007'}, 'nac': yr(n), 'now': {'v': n[last], 'd': last[:4] + ('-06' if last.endswith('1') else '-12')}}
+    ecu = defaultdict(dict)
+    for f in ('ecu', 'ecu_old'):
+        for r, v in jsonstat(RAW / f'eurostat/{f}.json'):
+            if r['time'] < '2007': ecu[r['currency']][r['time']] = v
+    (OUT / '_electricity.json').write_text(json.dumps({'prices': out, 'ecu': ecu})); print('electricity', len(out))
+def fpma():
+    """Shop prices collected by the FAO from statistics offices, in the same shape as the World Food Programme's"""
+    d = {}
+    for r in json.loads((RAW / 'fpma/index.json').read_text())['results']:
+        f = RAW / f"fpma/series/{r['uuid']}.json"
+        if not f.exists(): continue
+        by = defaultdict(list)
+        for p in json.loads(f.read_text())['datapoints']:
+            if p['periodicity'] == 'monthly' and p['price_value']: by[p['date'][:4]].append(p['price_value'])
+        y = {k: round(sum(v) / len(v), 4) for k, v in sorted(by.items()) if len(v) >= (6 if int(k) < OPEN else 3)}
+        if len(y) >= 9: d['|'.join((r['iso3_country_code'], r['market_name'], r['commodity_name'], r['measure_unit_label'], r['currency']))] = y
+    (OUT / '_fpma.json').write_text(json.dumps(d, ensure_ascii=False)); print('fpma', len(d))
 if __name__ == '__main__':
     saved = dt.date.fromtimestamp((RAW / 'worldbank/FP.CPI.TOTL.json').stat().st_mtime)
     if saved.year > YEAR: raise SystemExit(f'data/raw was downloaded on {saved}, but the newest "retrieved" date in data/config/sources.json is {TODAY}. Set the new dates first, or the newest birth year will be missing.')
-    for fn in (worldbank, pinksheet, bigmac, wfp, ec_oil, usa, uk, india, japan, germany, france, canada, brazil, philippines, pakistan, nigeria):
+    for fn in (worldbank, pinksheet, bigmac, wfp, ec_oil, usa, uk, india, japan, germany, france, canada, brazil, philippines, pakistan, nigeria, faostat, pump, electricity, fpma):
         print('--', fn.__name__); fn()
     print(COUNT[0], 'series written')
     if EMPTY: raise SystemExit(f'No prices found for: {", ".join(EMPTY)}. The source has probably changed its layout. The old files are still in {OUT}, so fix this before building.')

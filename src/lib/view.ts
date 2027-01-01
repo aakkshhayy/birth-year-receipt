@@ -10,8 +10,8 @@ export interface View {
 export function view(r: Receipt, s: Strings, lang: string, checked: string, thisYear: number): View {
   const c = r.country, country = tr(c.name, lang), T = (v: number) => money(v, c, r.era), N = (v: number) => money(v, c), year = r.year;
   const pool = r.lines.filter((l) => !l.peg && l.id !== 'gdp'), top = new Set([...pool].sort((a, b) => b.times - a.times).slice(0, 3).filter((l) => l.times >= 1.05).map((l) => l.id));
-  const row = (l: Line): Row => ({ id: l.id, name: l.name, then: T(l.then), now: N(l.now), date: when(l.nowDate, lang), times: times(l.times, lang), hint: l.peg ? s.pegged : l.show ? l.note ?? '' : '', peg: l.peg, top: top.has(l.id), retail: l.retail, n: l.times });
-  const jump = row(r.jump), k = r.cpi && { then: money(r.cpi.then, c, r.era, true), now: money(r.cpi.now, c, null, true), date: when(r.cpi.date, lang) }, hasRetail = r.lines.some((l) => l.retail);
+  const row = (l: Line): Row => ({ id: l.id, name: l.name, then: T(l.then), now: N(l.now), date: when(l.nowDate, lang), times: times(l.times, lang), hint: l.peg ? s.pegged : l.show ? l.note ?? '' : '', peg: l.peg, top: top.has(l.id), retail: l.retail || l.farm, n: l.times });
+  const jump = row(r.jump), k = r.cpi && { then: money(r.cpi.then, c, r.era, true), now: money(r.cpi.now, c, null, true), date: when(r.cpi.date, lang) }, hasRetail = r.lines.some((l) => l.retail || l.farm);
   const v = { year, country, item: jump.name, then: jump.then, now: jump.now }, cv = k && { ...v, then: k.then, now: k.now };
   return {
     cc: c.code, country, year, hasRetail, rows: r.lines.map(row), jump, serial: r.serial, title: fill(s.ogTitle, v), checked: fill(s.checked, { date: when(checked, lang) }),

@@ -3,7 +3,7 @@ Run: python3 scripts/build_data.py            official items only
      python3 scripts/build_data.py --press-all --out /tmp/x   preview with every press item, written somewhere else
 Press items go in only when listed in data/config/press_approved.json.
 """
-import json, sys, datetime as dt, re
+import json, sys, datetime as dt, re, math
 from pathlib import Path
 from babel import Locale
 from babel.numbers import get_territory_currencies, get_currency_precision, get_currency_symbol, get_currency_name
@@ -13,6 +13,7 @@ C, BASE, ERAS, SOURCES = J(CFG / 'countries.json'), J(CFG / 'baseline.json'), J(
 CPI, GDP, GDPUSD, FX, BIG, WFP = (J(S / f'_{n}.json') for n in ('wb_cpi', 'wb_gdppc', 'wb_gdppc_usd', 'wb_fx', 'bigmac', 'wfp'))
 APPROVED = set(J(CFG / 'press_approved.json')['approved']); PRESS_ALL = '--press-all' in sys.argv
 WB = J(S / '_wb_countries.json')
+FAO, PUMP, POWER, FPMA, FARM = J(S / '_fao.json'), J(S / '_pump.json'), J(S / '_electricity.json'), J(S / '_fpma.json'), J(CFG / 'farm.json')['items']
 YEAR = int(max(v['retrieved'] for v in SOURCES.values())[:4])  # birth years end the year before this
 EN = Locale('en'); OLDEST = 1925; LOG = []; MIN_LINES = 3
 sig = lambda v, n=6: float(f'{v:.{n}g}')
@@ -76,7 +77,86 @@ class Country:
         have = 1 if ccy == s.cur else next((x['per'] for x in s.eras if x['code'] == ccy), None)
         if have is None: raise SystemExit(f'{s.cc} {y}: cannot convert {ccy}')
         return nice(v / have * (e['per'] if e else 1))
+    def prices(s, y): return CPI.get(s.iso3, {}).get(str(y))
+    def money_of(s, y):
+        """the currencies a figure for year y could be written in: that year's, or any later one if the source has since restated it"""
+        return [e['code'] for e, end in zip(s.eras, s.eraEnd) if y <= end] + [s.cur]
+    def today(s, v, code): return v / next((e['per'] for e in s.eras if e['code'] == code), 1) if code != s.cur else v
+    def steady(s, y, now):
+        """Walk back from the newest year and leave out every price that is more than 2.5 times off the next one after allowing for general inflation: a mistyped year, or a change of unit or product"""
+        out, last = {}, None
+        for k in sorted(y, key=int, reverse=True):
+            if last:
+                a, b = s.prices(k), s.prices(last); move = y[last] / y[k]
+                if a and b:
+                    if not 1 / 2.5 < move / (b / a) < 2.5: continue
+                elif not 1 / 3 < move < 3 or int(last) - int(k) > 6: break  # nothing to check a long gap against
+            out[k] = y[k]; last = k
+        return out
     # --- lines -------------------------------------------------------------
+    def farm(s):
+        """FAO farm prices. Each old figure has to be matched to a currency: by FAO's own converted column, or because only one currency gives a believable price. Anything else is left out."""
+        out = []; euro = C['euroFrom'].get(s.cc)
+        for it in FARM:
+            raw = FAO.get(s.cc, {}).get(it['code'])
+            if not raw: continue
+            L = max(raw); y = {}
+            if L < str(YEAR - 5): continue
+            e = s.era(int(L)); new = e['code'] if e else s.cur  # the money FAO's newest figure, and its converted column, are in
+            now = s.today(raw[L].get('l') or raw[L]['s'], new); cl = s.prices(L) or s.prices(int(L) - 1)
+            for k, o in raw.items():
+                k_, v = int(k), o.get('l')
+                if k_ < max(s.start, OLDEST) or not v or v < .2: continue  # two decimals at the source: below 0.2 the rounding is too coarse
+                code = None; maybe = s.money_of(k_)
+                if len(maybe) == 1: code = maybe[0]
+                elif euro and k_ < euro and s.cc != 'BG': code = s.eras[-1]['code']
+                if o.get('s', 0) >= 1:
+                    std = s.today(o['s'], new); fit = [q for q in maybe if abs(s.today(v, q) / std - 1) < .06]
+                    if code not in fit: code = fit[0] if len(fit) == 1 and not code else 'unclear' if code or not fit else None
+                    if code == 'unclear': continue  # FAO's two columns disagree about the currency
+                c = s.prices(k_); real = lambda q: q / now * cl / c  # then against now, after general inflation
+                if c and cl:
+                    fit = [q for q in ([code] if code else maybe) if 1 / 5 < real(s.today(v, q)) < 8]
+                    if len(fit) != 1: continue
+                    code = fit[0]
+                elif not code: continue
+                y[k] = s.today(v, code)
+            y = s.steady(y, now); per = it.get('kg', 1) / 1000
+            if len([k for k in y if int(k) < YEAR - 1]) < 8 or min(y) > '2012': continue
+            out.append({'id': 'farm_' + it['id'], 'name': it['name'], 'src': 'fao', 'tier': 'official', 'group': 'farm', 'y': {k: s.then(v * per, int(k)) for k, v in y.items()}, 'now': [nice(now * per), L]})
+        out.sort(key=lambda i: -sum(1960 <= int(k) <= 2010 for k in i['y']) - next(f.get('plus', 0) for f in FARM if 'farm_' + f['id'] == i['id']))
+        keep = {i['id'] for i in out[:9]}; order = ['farm_' + f['id'] for f in FARM]
+        return sorted((i for i in out if i['id'] in keep), key=lambda i: order.index(i['id']))
+    def pump(s):
+        """Petrol from the GIZ survey: one November price in dollars, turned into local money at that November's official rate"""
+        p = PUMP.get(s.iso3)
+        if not p or not p['now']: return []
+        n = p['now']; y = {}
+        for k, usd in p['petrol'].items():
+            a, r = s.fx(int(k)), p['nov'].get(k); near = s.fx(int(k) + 1)
+            lo, hi = C['streetRate'].get(s.cc, (1, 0))
+            if int(k) < s.start or not a or usd < .1 or lo <= int(k) <= hi: continue
+            if r and not 1 / 1.3 < r < 1.3: continue  # a currency crash that year: shops and the survey may have used different rates
+            if r is None:
+                if s.cc not in C['dollarUsers'] and not (near and 1 / 1.15 < near / a < 1.15): continue  # the rate was moving and we do not know where it stood in November
+                r = 1
+            y[k] = s.then(usd * a * r, int(k))
+        v = n['v'] * (s.fx(YEAR - 2) or s.fx(YEAR - 3) or 1 if n['c'] == 'USD' and s.cc not in C['dollarUsers'] else 1)
+        if n['c'] == 'EUR' and s.cur != 'EUR' or len(y) < 2: return []
+        return [dict({'id': 'petrol_nov', **BASE['petrol_nov']}, y=y, now=[nice(v), n['d']])]
+    def power(s):
+        """Household electricity from Eurostat; the early years are published in ECU and turned back at the ECU rate of that year"""
+        p = POWER['prices'].get(s.cc)
+        if not p or p['now']['d'] < str(YEAR - 2): return []
+        y = {}
+        for k, v in {**p['eur'], **p['nac']}.items():
+            if int(k) < s.start: continue
+            e = s.era(int(k)); euro = C['euroFrom'].get(s.cc, 9999)
+            if k in p['nac']: y[k] = s.convert(v * 100, e['code'] if e else s.cur, int(k)); continue
+            code = 'EUR' if int(k) >= max(euro, 1999) and s.cc in C['euroFrom'] else s.eras[-1]['code'] if s.cc in C['euroFrom'] else s.cur
+            r = 1 if code == 'EUR' else POWER['ecu'].get(code, {}).get(k)
+            if r: y[k] = s.convert(v * r * 100, 'EUR' if code == 'EUR' else code, int(k))
+        return [dict({'id': 'power', **BASE['power']}, y=y, now=[nice(p['now']['v'] * 100), p['now']['d']])] if len(y) > 3 else []
     def bigmac(s, item):
         b = BIG.get(s.iso3); 
         if not b: return []
@@ -109,6 +189,8 @@ class Country:
             y = {str(k): s.then(v, k) for k, v in r.items()}
             if y: k = max(r); now = [nice(r[k]), str(k)]
         elif key == 'bigmac': return s.bigmac(it)
+        elif key == 'power': return s.power()
+        elif key == 'petrol_nov': return s.pump()
         elif key == 'bigmac_ez':
             b = BIG['EUZ']; own = BIG.get(s.iso3, {}).get('values', {})
             y = {k: nice(o['v']) for k, o in b['values'].items() if int(k) >= max(2002, C['euroFrom'][s.cc]) and k not in own}
@@ -154,6 +236,36 @@ class Country:
             label, units_ = s.plain(com, unit); market = re.sub(r' (City|Municipality|Commune|Market|Centre)$', '', re.split(r'[/(]', market)[0].strip()); place = '' if market == 'National Average' else f' ({market})'
             L = max(y); out.append({'id': f'wfp_{k}', 'name': {'en': f"{label if units_ is None else label + ', ' + units[unit]}{place}"}, 'src': 'wfp', 'tier': 'official', 'group': 'retail', 'y': {a: s.convert(b, ccy, int(a)) for a, b in y.items()}, 'now': [s.convert(y[L], ccy, YEAR), L]})
         return out
+    FOODS = (('rice', r'^Rice', 'Rice'), ('bread', r'^Bread(?!.*(Brotchen|Sabbath))', 'Bread'), ('flour', r'^Wheat \(flour', 'Wheat flour'), ('mealie', r'^(White roller m|Breakfast m|M)aize meal', 'Maize meal'), ('milk', r'^Milk(?!.*(powder|Camel))', 'Milk'), ('eggs', r'^Eggs', 'Eggs'),
+             ('sugar', r'^Sugar', 'Sugar'), ('oil', r'^(Vegetable|Sunflower) oil', None), ('chicken', r'^(Chicken|Poultry)', 'Chicken'), ('beef', r'^Bea?ef', 'Beef'), ('pork', r'^Pork', 'Pork'), ('lamb', r'^(Mutton|Lamb) meat', 'Lamb'), ('potatoes', r'^Potatoes(?! \(sweet)', 'Potatoes'),
+             ('tomatoes', r'^Tomatoes', 'Tomatoes'), ('onions', r'^Onions', 'Onions'), ('beans', r'^Beans', 'Beans'), ('pasta', r'^(Macaroni|Pasta)', 'Pasta'), ('tortillas', r'^Tortillas', 'Tortillas'), ('bananas', r'^Bananas(?! \(pl)', 'Bananas'), ('plantains', r'^(Plantains|Bananas \(pl)', 'Plantains'),
+             ('cassava', r'^Cassava(?! \(flour)', 'Cassava'), ('gari', r'^Gari', 'Gari'), ('maize', r'^Maize(?! (meal|oil))(?!.*(flour|feedlot))', 'Maize'), ('millet', r'^Millet', 'Millet'), ('sorghum', r'^Sorghum(?! meal)', 'Sorghum'), ('taro', r'^Taro', 'Taro'), ('coconuts', r'^Coconut', 'Coconuts'), ('carrots', r'^Carrots', 'Carrots'))
+    UNITS = {'Kg': '1 kg', 'Liter': '1 litre', '500 gms': '500 g', '900 gms': '900 g', '700 gms': '700 g', '800 gms': '800 g', '400 gms': '400 g', '500 ml': '500 ml', '750 ml': '750 ml', '2 Liters': '2 litres', '1.5 Liter': '1.5 litres', 'Libra': '1 lb', 'lb': '1 lb', '6 lbs': '6 lb', '5 kg': '5 kg', '2.5 kg': '2.5 kg', '2 kg': '2 kg', '2 Kg': '2 kg',
+             '10 kg': '10 kg', '20 kg': '20 kg', '25 kg': '25 kg', '12.5 Kg': '12.5 kg', '3.5 kg': '3.5 kg', 'Dozen': '12', '1/2 Dozen': '6', '1 unit': 'one', '4 loaves': '4 loaves'}
+    def fpma(s, have):
+        """FAO shop prices for the kinds of food the World Food Programme does not cover here: national average or capital first, then the longest series"""
+        pool = {}
+        for key, v in FPMA.items():
+            iso, market, com, unit, ccy = key.split('|'); unit = s.UNITS.get(unit)
+            kind = next((f for f in s.FOODS if re.search(f[1], com)), None)
+            if iso != s.iso3 or not unit or not kind or kind[0] in have or (unit == 'one') != (kind[0] == 'bread' and unit == 'one'): continue
+            if ccy != s.cur and not any(e['code'] == ccy for e in s.eras): continue
+            ccy = s.cur  # the FAO restates a whole series when money is replaced, even where the label still says the old code
+            y = {k: x for k, x in v.items() if int(k) >= s.start}; now = y.get(max(y, default=''))
+            if len(y) < 9 or min(y) > '2012' or max(y) < str(YEAR - 3): continue
+            long = s.steady({k: s.today(x, ccy) for k, x in y.items()}, now)
+            if len(long) < 9 or min(long) > '2012': LOG.append(f'{s.cc} FPMA {key}: jump, dropped'); continue
+            pool.setdefault(kind[0], []).append(((market in ('National Average', WB[s.cc]['capital'])) * 4 + len(long) - ('imported' in com) - ('second' in com), key, kind, com, unit, market, ccy, {k: y[k] for k in long}))
+        out = []
+        for f in s.FOODS:
+            if f[0] not in pool: continue
+            _, key, kind, com, unit, market, ccy, y = max(pool[f[0]], key=lambda x: x[:2]); name = kind[2] or com.split(' (')[0]; spec = (re.search(r'\((\w+)', com) or ['', ''])[1].lower()
+            if f[0] == 'bread': name = {'brown': 'Brown bread', 'white': 'White bread'}.get(spec, 'Bread'); name = 'Loaf of bread' if unit == 'one' else name
+            if f[0] == 'beans' and spec in ('red', 'black'): name = f'{spec.capitalize()} beans'
+            if f[0] == 'eggs' and unit in ('12', '6'): name = f'{unit} eggs'; unit = 'one'
+            place = '' if market == 'National Average' else f' ({re.split(r"[/(,]", market)[0].strip()})'; L = max(y)
+            out.append({'id': 'fpma_' + f[0], 'name': {'en': name + ('' if unit == 'one' else ', ' + unit) + place}, 'src': 'fpma', 'tier': 'official', 'group': 'retail', 'y': {k: s.convert(v, ccy, int(k)) for k, v in y.items()}, 'now': [s.convert(y[L], ccy, YEAR), L]})
+        return out
     def item(s, it):
         if 'baseline' in it: return s.baseline(it['baseline'], it.get('until'))
         d = {k: it[k] for k in ('id', 'name', 'tier', 'group', 'note', 'show') if k in it}
@@ -181,14 +293,19 @@ class Country:
             if i['id'] in ('usd', 'gold') and bad and (w := [y for y in bad if str(y) in i['y']]): i['peg'] = w
         if bad: LOG.append(f'{s.cc}: sharp devaluation followed {bad}')
     def build(s):
-        raw = s.basket['items'] if s.basket else [{'baseline': b} for b in ('bigmac', 'bigmac_ez', 'petrol_eu', 'diesel_eu', '_wfp', 'gold', 'gbp' if s.cc in C['dollarUsers'] else 'usd', 'gdp')]
+        raw = s.basket['items'] if s.basket else [{'baseline': b} for b in ('bigmac', 'bigmac_ez', 'petrol_eu', 'petrol_nov', 'diesel_eu', 'power', '_wfp', '_farm', 'gold', 'gbp' if s.cc in C['dollarUsers'] else 'usd', 'gdp')]
+        if s.basket: n = next((i for i, it in enumerate(raw) if it.get('group') == 'ref' or it.get('baseline') in ('gold', 'usd', 'gbp', 'gdp')), len(raw)); raw = raw[:n] + [{'baseline': '_farm'}] + raw[n:]  # only shows in years with few shop prices
         items = []
         for it in raw:
             k = it.get('baseline')
-            if k == '_wfp': items += s.wfp()
+            if k == '_wfp': w = s.wfp(); items += w; items += s.fpma({i['id'][4:] for i in w} | {f[0] for f in s.FOODS for i in w if f[2] and i['name']['en'].startswith(f[2])})[:8 - len(w)]
+            elif k == '_farm': items += s.farm()
             elif k in ('bigmac_ez',) and s.cc not in C['euroFrom']: continue
             else: items += s.item(it)
         for i in items: i['y'] = {k: v for k, v in sorted(i['y'].items()) if max(s.start, OLDEST) <= int(k) < int(i['now'][1][:4]) and v > 0}
+        for i in items:  # the same thing never twice in one year: a shop price beats a farm price, and a yearly petrol average beats the November survey
+            twin = i['id'][5:] if i['group'] == 'farm' else 'petrol' if i['id'] == 'petrol_nov' else None
+            if twin: i['y'] = {k: v for k, v in i['y'].items() if not any(j is not i and j['group'] == 'retail' and (twin in j['id'].split('_') or j['name']['en'].lower().startswith(twin)) and k in j['y'] for j in items)}
         items = [i for i in items if i['y']]; s.flag(items)
         count = {y: sum(str(y) in i['y'] for i in items) for y in range(OLDEST, YEAR)}; years = [y for y, n in count.items() if n >= MIN_LINES]
         if not years: LOG.append(f'{s.cc}: never reaches {MIN_LINES} lines, no receipt'); return None

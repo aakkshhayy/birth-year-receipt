@@ -13,6 +13,7 @@ function decimals(v: number, c: Country, old: Era | null): number {
   if (a >= 10000) return 0;
   if (a > 0 && a < 0.1 && d) return Math.min(8, 1 - Math.floor(Math.log10(a)) - (Number(a.toPrecision(1)) === a ? 1 : 0)) || 2;
   if (!old && c.currency.whole && a >= 100) return 0;
+  if (!d && a < 10 && Math.abs(Math.round(a) / a - 1) > 0.02) return 2; // 2.14 old lira is not "2": it had kuruş then, even if the books list none
   return d;
 }
 /** Format an amount the way the country writes money. `old` = a former currency, or null for today's. `short` drops cents that say nothing. */

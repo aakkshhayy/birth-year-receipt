@@ -10,8 +10,9 @@ const newest = (cc: string, id: string, file: string) => { const n = J(`series/$
 test('brief: India gold, Mumbai (RBI)', () => { assert.equal(then('in', 'gold10', 2000), 4473.6); newest('in', 'gold10', 'in_gold_10g'); });
 test('brief: India petrol, Delhi (PPAC)', () => { const d = J('series/in_petrol_delhi.json').dated; assert.equal(d['2004-08-01'], 36.81); assert.equal(d['2017-06-01'], 66.91); });
 
-// Values read off the source tables by hand
+// Values read off the source tables by hand. The US farm prices are the USDA's own: milk $5.71 per 100 lb, wheat $1.33 and maize $3.11 a bushel.
 const KNOWN: [string, string, number, number, number?][] = [
+  ['us', 'farm_milk', 1970, 5.71 / 45.3592, 0.02], ['us', 'farm_wheat', 1970, 1.33 / 27.2155, 0.01], ['us', 'farm_maize', 1980, 3.11 / 25.4012, 0.01], ['tr', 'farm_milk', 1966, 1.322], ['mx', 'farm_eggs', 1966, 6.92], ['it', 'farm_milk', 1966, 65.053], ['tn', 'fpma_milk', 1994, 0.505, 0.001],
   ['us', 'stamp', 1998, 0.32], ['us', 'stamp', 1975, 0.1], ['us', 'gas_leaded', 1975, 0.567], ['us', 'gas', 1998, 1.059, 0.001], ['us', 'bread', 1998, 0.86, 0.001],
   ['gb', 'bread', 1998, 0.51], ['gb', 'petrol', 1998, 0.65], ['gb', 'pint', 1998, 1.89],
   ['in', 'petrol', 2010, 51.45], ['in', 'gold10', 1998, 4268.17], ['in', 'silver', 1998, 7855.33], ['in', 'postcard', 1975, 0.15], ['in', 'postcard', 1998, 0.25],
@@ -52,10 +53,28 @@ test('every offered country and year prints at least three finite, positive line
         assert.ok(/[1-9]/.test(a) && /[1-9]/.test(b), `${e.code} ${y} ${l.id}: shows as zero (${a}, ${b})`); assert.ok(a.length + b.length <= 34 && t.length <= 16 && l.name.length <= 48, `${e.code} ${y} ${l.id}: too wide (${l.name} ${a} ${b} ${t})`); } } }
   assert.ok(n > 9000);
 });
-test('thin years point to the nearest working year', () => { const e = index.find((x) => x.code === 'GH')!; assert.ok(!hasYear(e, 1980)); assert.ok(hasYear(e, nearestYear(e, 1980))); assert.equal(makeReceipt(load('gh'), 1980), null); });
+test('thin years point to the nearest working year', () => { const e = index.find((x) => x.code === 'UG')!; assert.ok(!hasYear(e, 1979)); assert.ok(hasYear(e, nearestYear(e, 1979))); assert.equal(makeReceipt(load('ug'), 1979), null); });
 test('launch receipts for 1998 have at least three lines; country files stay small', () => { for (const e of index.filter((x) => x.launch)) assert.ok(makeReceipt(load(e.code.toLowerCase()), 1998)!.lines.length >= 3); for (const f of readdirSync(new URL('../data/countries', import.meta.url))) if (f !== 'index.json') assert.ok(statSync(new URL('../data/countries/' + f, import.meta.url)).size < 25000, f); });
 test('no jumps that look like a unit or currency mistake', () => {
   const odd: string[] = [];
   for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) { const y = Object.keys(i.y).map(Number); for (const a of y) if (i.y[a + 1]) { const p = (k: number) => i.y[k] / (eraOf(c, k)?.per ?? 1), r = p(a + 1) / p(a); if ((r > 6 || r < 0.35) && i.group === 'retail' && !(e.code === 'BR' && a < 1994 /* Brazil really had prices rise twentyfold a year */)) odd.push(`${e.code} ${i.id} ${a}: ${r.toFixed(2)}`); } } }
   assert.deepEqual(odd, []);
 });
+test('farm prices are labelled, only fill short receipts, and stay out of the total', () => {
+  let rows = 0;
+  for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) if (i.group === 'farm') assert.ok(i.name.en.endsWith('(farm price)') && i.src === 'fao', `${e.code} ${i.id}`);
+    for (let y = e.years[0]; y <= e.years[1]; y++) { const r = makeReceipt(c, y); if (!r) continue; const shop = r.lines.filter((l) => l.retail).length, farm = r.lines.filter((l) => l.farm).length; rows += farm;
+      assert.ok(!farm || shop + farm <= 6, `${e.code} ${y}`); assert.equal(r.basket?.count ?? 0, shop > 1 ? shop : 0); } }
+  assert.ok(rows > 10000, String(rows));
+});
+test('each farm price fits the years around it after general inflation', () => {
+  const odd: string[] = [];
+  for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) if (i.group === 'farm') { const y = Object.keys(i.y).map(Number).filter((k) => c.cpi?.y[k]), real = (k: number) => i.y[k] / c.cpi!.y[k][0] * c.cpi!.y[k][1]; // in today's money: the currency of the time cancels out
+    for (let n = 1; n < y.length; n++) { const r = real(y[n]) / real(y[n - 1]); if (r > 2.6 || r < 1 / 2.6) odd.push(`${e.code} ${i.id} ${y[n]}: ${r.toFixed(2)}`); } } }
+  assert.deepEqual(odd, []);
+});
+test('the petrol survey agrees with official averages where both exist', () => { // Germany's motoring club and India's ministry published their own figures for the same years
+  const p = J('series/_pump.json');
+  for (const [cc, v] of Object.entries<any>(p)) if (v.now?.month === '2016-11') assert.ok(Math.abs(v.now.off) <= 0.2, cc);
+});
+test('small amounts of money without cents keep their decimals', () => { const c = load('tr'); assert.equal(nb(money(2.143, c, eraOf(c, 1975))), 'TL 2,14'); assert.equal(nb(money(14.44, c, eraOf(c, 1975))), 'TL 14'); assert.equal(nb(money(5, c, eraOf(c, 1975))), 'TL 5'); });

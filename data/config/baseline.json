@@ -7,5 +7,7 @@
  "bigmac": {"name": {"en": "Big Mac"}, "src": "bigmac", "tier": "official", "group": "retail"},
  "bigmac_ez": {"name": {"en": "Big Mac, euro area average"}, "src": "bigmac", "tier": "official", "group": "retail"},
  "petrol_eu": {"name": {"en": "Petrol, 1 litre"}, "src": "ec_oil", "tier": "official", "group": "retail"},
- "diesel_eu": {"name": {"en": "Diesel, 1 litre"}, "src": "ec_oil", "tier": "official", "group": "retail"}
+ "petrol_nov": {"name": {"en": "Petrol, 1 litre (November)"}, "src": "pump", "tier": "official", "group": "retail"},
+ "diesel_eu": {"name": {"en": "Diesel, 1 litre"}, "src": "ec_oil", "tier": "official", "group": "retail"},
+ "power": {"name": {"en": "Electricity, 100 kWh"}, "src": "eurostat", "tier": "official", "group": "retail"}
 }

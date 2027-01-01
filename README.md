@@ -2,7 +2,7 @@
 
 A static website that prints a shop receipt: what things cost the year you were born, and what they cost now, in your country's money.
 
-195 countries, 9,876 receipts. No server, no cookies, no accounts.
+198 countries, 10,110 receipts. No server, no cookies, no accounts.
 
 ## Run it
 
@@ -40,7 +40,7 @@ To set it up once:
 
 To use your own domain, add it under Settings > Pages > Custom domain, then change `url` to match and push.
 
-**Limits.** GitHub Pages allows 1 GB per site and about 100 GB of traffic a month. A full build is 394 MB, and each new year adds about 8 MB. If a receipt goes viral, traffic is the limit you would meet first.
+**Limits.** GitHub Pages allows 1 GB per site and about 100 GB of traffic a month. A full build is 423 MB, and each new year adds about 8 MB. If a receipt goes viral, traffic is the limit you would meet first.
 
 **Another host.** `dist` is a plain static site, so any host that serves `page.html` at `/page` works. Cloudflare Pages also reads the security headers in `dist/_headers`, which GitHub Pages ignores. Its Free plan takes 20,000 files per site. A full build makes 19,961, and next year's data adds about 390. Set `"maxFiles": 20000` in `site.config.json` to make the build stop rather than go over.
 
@@ -65,7 +65,7 @@ npm run data && npm run build && npm test
 You also need `pdftotext` (from poppler-utils) and `unzip`.
 
 - The fetch script lists anything it couldn't download. Some sites refuse automated downloads. Open the page in a browser and save it under `data/raw` with the name shown.
-- A few addresses change every year: the World Bank gold file, the RBI gold table, the Pakistan supplement and the Oktoberfest file. They're at the top of `scripts/fetch/all.py`.
+- A few addresses change every year: the World Bank gold file, the RBI gold table, the Pakistan supplement and the Oktoberfest file. They're at the top of `scripts/fetch/all.py`. The World Bank fuel file is at the top of `scripts/fetch/more.py`.
 - Numbers in `data/manual` were copied by hand from documents. Each file names its document. India's postcard and letter prices and its press-reported petrol prices are there.
 - Two sources for the same item are only joined if they agree within 7% in the years they share.
 
@@ -77,7 +77,7 @@ You also need `pdftotext` (from poppler-utils) and `unzip`.
 {"id": "bread", "name": {"en": "Bread, 1 loaf"}, "series": "xx_bread", "tier": "official", "group": "retail"}
 ```
 
-The series file holds the yearly prices, the newest price, and the id of the source in `data/config/sources.json`. Most are written by `scripts/extract.py`. For a few numbers from a document, copy the layout of `data/manual/in_postcard.json`. Use `"group": "retail"` for everyday items, which count in the total, and `"ref"` for the rest.
+The series file holds the yearly prices, the newest price, and the id of the source in `data/config/sources.json`. Most are written by `scripts/extract.py`. For a few numbers from a document, copy the layout of `data/manual/in_postcard.json`. Use `"group": "retail"` for everyday items, which count in the total, and `"ref"` for the rest. `"farm"` is for what farmers were paid: those lines only show when a receipt has fewer than six shop items, and never count in the total.
 
 **A country.** Every country with World Bank data is already included. To give one real shop items, add `data/baskets/<country>.json`. If it changed its currency, add the change to `scripts/make_eras.py` and run `python3 scripts/make_eras.py --verify`.
 
@@ -121,6 +121,10 @@ The prices belong to their publishers. Each one is credited on the site's source
 | [Nigeria National Bureau of Statistics, Premium Motor Spirit Price Watch](https://nigerianstat.gov.ng/elibrary) | Government publication, credited | official | No terms found. |
 | [freefincal.com, compiled Delhi petrol price list](https://freefincal.com/india-petrol-diesel-historical-price-data/) | Copyright of the site; single figures quoted with credit | press | Copyright of the site. Used with credit; permission not asked. |
 | [Union Budget speeches and memoranda, Government of India; India Post tariff page](https://www.indiabudget.gov.in/bspeech.php) | Government publication, credited | official | No terms page read. |
+| [FAO, FAOSTAT Producer Prices](https://www.fao.org/faostat/en/#data/PP) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | official | Terms page not read. |
+| [FAO, Food Price Monitoring and Analysis](https://fpma.fao.org/giews/fpmat4/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | official | Terms page not read. |
+| [World Bank: GIZ fuel price survey (1991-2016) and Global Fuel Prices Database (today)](https://datacatalog.worldbank.org/search/dataset/0066829/global-fuel-prices-database) | [CC BY 4.0 (survey), Open Database License (database)](https://opendatacommons.org/licenses/odbl/1-0/) | official | Terms page not read. |
+| [Eurostat, Electricity prices for households (nrg_pc_204)](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table) | [CC BY 4.0 (Commission reuse policy)](https://commission.europa.eu/legal-notice_en) | official | Reuse notice not read. |
 
 <!-- /licences -->
 
@@ -133,6 +137,9 @@ The typefaces are IBM Plex Mono and Bowlby One, both under the SIL Open Font Lic
 - "Now" is the newest figure from the same source, with its date on the receipt. India's market food prices end in 2023, and the UK's average prices end in January 2025.
 - Indian gold and silver follow the financial year that starts in the birth year. So do Pakistan's shop prices.
 - Gold elsewhere is the world price at the official exchange rate, not a shop price.
+- Farm prices (FAO) fill receipts with fewer than six shop items. The FAO doesn't say which currency its oldest figures are in. A price is used only if one currency fits both the FAO's own converted column and general inflation, and if it is within 2.5 times of the next year after inflation. `data/config/farm.json` lists the products.
+- Petrol outside the EU and the main countries comes from a survey every two or three years. A country is used only if the survey and the World Bank's newer database agree where they meet. Countries where the official exchange rate was far from the street rate are left out for those years (`streetRate` in `data/config/countries.json`).
+- FAO shop prices are used only for foods the World Food Programme doesn't cover in that country.
 - Lines carry a note when the official rate was about to collapse, as in Nigeria in 1998. In the pictures the note is marked †.
 - GDP per person is on the receipt as a yardstick and says it isn't a salary. It never counts as a price jump or appears in a post.
 - "One of each" only adds up everyday items. It isn't an official basket.

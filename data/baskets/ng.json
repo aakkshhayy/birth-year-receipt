@@ -1,8 +1,10 @@
 {
  "country": "NG",
- "why": "Large English-speaking audience in Africa; official petrol prices from 2015.",
+ "why": "Large English-speaking audience in Africa; official petrol prices from 2015, a pump price survey before that, and market food prices from about 2005.",
  "items": [
   {"id": "petrol", "name": {"en": "Petrol, 1 litre"}, "series": "ng_petrol", "tier": "official", "group": "retail"},
+  {"baseline": "petrol_nov"},
+  {"baseline": "_wfp"},
   {"baseline": "gold"},
   {"baseline": "usd"},
   {"baseline": "gdp"}
