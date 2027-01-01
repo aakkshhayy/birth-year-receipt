@@ -31,6 +31,9 @@ jobs:
       - run: npm test
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }} # a re-run must not find the copy from the attempt before
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
