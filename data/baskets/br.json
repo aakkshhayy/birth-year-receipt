@@ -1,0 +1,16 @@
+{
+ "country": "BR",
+ "why": "Large X audience; fuel, cooking gas and the minimum wage are officially recorded.",
+ "fxSeries": "br_usd",
+ "items": [
+  {"id": "petrol", "name": {"en": "Petrol, 1 litre"}, "series": "br_gasolina", "tier": "official", "group": "retail"},
+  {"id": "gas13", "name": {"en": "Cooking gas cylinder, 13 kg"}, "series": "br_gas13", "tier": "official", "group": "retail"},
+  {"id": "ethanol", "name": {"en": "Ethanol, 1 litre"}, "series": "br_etanol", "tier": "official", "group": "retail"},
+  {"baseline": "bigmac"},
+  {"id": "diesel", "name": {"en": "Diesel, 1 litre"}, "series": "br_diesel", "tier": "official", "group": "retail"},
+  {"id": "minwage", "name": {"en": "Minimum wage, 1 month"}, "series": "br_minwage", "tier": "official", "group": "ref"},
+  {"baseline": "gold"},
+  {"baseline": "usd"},
+  {"baseline": "gdp"}
+ ]
+}

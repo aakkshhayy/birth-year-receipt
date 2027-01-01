@@ -1,0 +1,16 @@
+{
+ "country": "CA",
+ "why": "Large X audience; Statistics Canada publishes average shop and pump prices.",
+ "items": [
+  {"id": "gas", "name": {"en": "Gasoline, 1 litre (Toronto)"}, "series": "ca_gas_toronto", "tier": "official", "group": "retail"},
+  {"id": "milk", "name": {"en": "Milk, 1 litre"}, "series": "ca_milk_1l", "tier": "official", "group": "retail"},
+  {"id": "bread", "name": {"en": "White bread, 675 g"}, "series": "ca_bread", "tier": "official", "group": "retail"},
+  {"id": "eggs", "name": {"en": "Eggs, a dozen"}, "series": "ca_eggs", "tier": "official", "group": "retail"},
+  {"baseline": "bigmac"},
+  {"id": "bananas", "name": {"en": "Bananas, 1 kg"}, "series": "ca_bananas", "tier": "official", "group": "retail"},
+  {"id": "coffee", "name": {"en": "Ground coffee, 340 g"}, "series": "ca_coffee_340g", "tier": "official", "group": "retail"},
+  {"baseline": "gold"},
+  {"baseline": "usd"},
+  {"baseline": "gdp"}
+ ]
+}

@@ -1,0 +1,14 @@
+{
+"id": "uk_eggs_new",
+"src": "ons",
+"ccy": "GBP",
+"basis": "yearly figure",
+"values": {
+"2023": 3.25,
+"2024": 3.24
+},
+"now": {
+"v": 3.31,
+"d": "2025-01"
+}
+}

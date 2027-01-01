@@ -1,0 +1,289 @@
+{
+ "wb_cpi": {
+  "name": "World Bank, Consumer price index (FP.CPI.TOTL)",
+  "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "termsRead": true,
+  "about": "Used for the line on what 100 of the local money is worth today."
+ },
+ "wb_gdp": {
+  "name": "World Bank, GDP per capita in current local currency (NY.GDP.PCAP.CN)",
+  "url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CN",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "termsRead": true,
+  "about": "The size of the economy divided by the number of people. It is not a salary."
+ },
+ "wb_fx": {
+  "name": "World Bank, Official exchange rate (PA.NUS.FCRF)",
+  "url": "https://data.worldbank.org/indicator/PA.NUS.FCRF",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "termsRead": true,
+  "about": "Official rate, average for the year. In some countries the street rate was very different."
+ },
+ "wb_gold": {
+  "name": "World Bank, Commodity Price Data (\"Pink Sheet\"), gold",
+  "url": "https://www.worldbank.org/en/research/commodity-markets",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "termsRead": true,
+  "about": "The world price in US dollars multiplied by that year's official exchange rate. Not a local shop price."
+ },
+ "bigmac": {
+  "name": "The Economist, Big Mac index",
+  "url": "https://github.com/TheEconomist/big-mac-data",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY 4.0 (data), MIT (code)",
+  "licenceUrl": "https://github.com/TheEconomist/big-mac-data#licence",
+  "termsRead": true,
+  "about": "The survey closest to 1 July of each year. For India it is the Maharaja Mac, because the Big Mac is not sold there. For 2002 to 2010 euro countries only have a euro area average."
+ },
+ "wfp": {
+  "name": "World Food Programme, Global Food Prices",
+  "url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY-IGO 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0/igo/",
+  "termsRead": true,
+  "about": "Prices collected in local markets. The market town is printed on the line."
+ },
+ "ec_oil": {
+  "name": "European Commission, Weekly Oil Bulletin",
+  "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY 4.0 (Commission reuse policy)",
+  "licenceUrl": "https://commission.europa.eu/legal-notice_en",
+  "termsRead": false,
+  "about": "Pump prices including taxes, averaged over the weeks of the year.",
+  "check": "Reuse notice not read."
+ },
+ "bls": {
+  "name": "US Bureau of Labor Statistics, Average Price Data (through FRED)",
+  "url": "https://www.bls.gov/cpi/factsheets/average-prices.htm",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "US public domain",
+  "licenceUrl": "https://www.bls.gov/bls/linksite.htm",
+  "termsRead": true,
+  "about": "US city average, average of the monthly prices."
+ },
+ "eia": {
+  "name": "US Energy Information Administration, Annual Energy Review, table 5.24",
+  "url": "https://www.eia.gov/totalenergy/data/annual/",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "US public domain",
+  "licenceUrl": "https://www.eia.gov/about/copyrights_reuse.php",
+  "termsRead": false,
+  "about": "Leaded regular petrol, for the few years before 1976 that the table prints.",
+  "check": "Reuse notice not read."
+ },
+ "usps": {
+  "name": "US Postal Service, Rates for Domestic Letters",
+  "url": "https://about.usps.com/who/profile/history/domestic-letter-rates-since-1863.htm",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Factual rates, credited to USPS",
+  "termsRead": false,
+  "about": "The rate in force on 1 July.",
+  "check": "No reuse terms found on the history page."
+ },
+ "ons": {
+  "name": "UK Office for National Statistics, average retail prices (MM23)",
+  "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindices",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Open Government Licence v3.0",
+  "licenceUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "termsRead": true,
+  "about": "UK average. The published file ends in January 2025, so \"now\" is that month."
+ },
+ "ppac": {
+  "name": "Petroleum Planning & Analysis Cell, Government of India",
+  "url": "https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-at-delhi-up-to-15-6-2017",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Government publication, credited",
+  "termsRead": false,
+  "about": "Pump price in Delhi on 1 July. Other cities differ, mostly because of state tax.",
+  "check": "No terms page found."
+ },
+ "rbi": {
+  "name": "Reserve Bank of India, Handbook of Statistics on Indian Economy",
+  "url": "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23860",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "May be reproduced accurately with acknowledgement",
+  "licenceUrl": "https://www.rbi.org.in/Scripts/Disclaimer.aspx",
+  "termsRead": true,
+  "about": "Mumbai bullion prices, average for the financial year April to March."
+ },
+ "jp_retail": {
+  "name": "Statistics Bureau of Japan, Retail Price Survey",
+  "url": "https://www.stat.go.jp/english/data/kouri/index.html",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Free to reuse with citation",
+  "licenceUrl": "https://www.stat.go.jp/english/info/riyou.html",
+  "termsRead": true,
+  "about": "Prices in the ward area of Tokyo, yearly average."
+ },
+ "ffa": {
+  "name": "German Federal Film Board (FFA), cinema results",
+  "url": "https://www.ffa.de/marktdaten.html",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Factual figures, credited to FFA; no reuse licence stated",
+  "licenceUrl": "https://www.ffa.de/impressum.html",
+  "termsRead": true,
+  "about": "Average price of a cinema ticket in Germany. Before 1991 this is West Germany.",
+  "check": "The site states no reuse licence."
+ },
+ "munich": {
+  "name": "City of Munich, Oktoberfest open data",
+  "url": "https://opendata.muenchen.de/dataset/oktoberfest",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Data licence Germany, attribution 2.0",
+  "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+  "termsRead": true,
+  "about": "Average price of a litre of beer in the big tents."
+ },
+ "adac": {
+  "name": "ADAC, fuel price development since 1950",
+  "url": "https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/deutschland/kraftstoffpreisentwicklung/",
+  "retrieved": "2026-12-31",
+  "tier": "press",
+  "licence": "Copyright ADAC; single figures quoted with credit",
+  "termsRead": true,
+  "about": "The German motorists’ club. Yearly average pump price.",
+  "check": "Copyright ADAC. Used with credit; permission not asked."
+ },
+ "insee": {
+  "name": "INSEE, average retail prices (BDM)",
+  "url": "https://www.insee.fr/fr/statistiques/series/102342213",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Licence Ouverte / Open Licence 2.0",
+  "licenceUrl": "https://www.insee.fr/fr/information/2381863",
+  "termsRead": false,
+  "about": "Average for mainland France.",
+  "check": "Licence page not read."
+ },
+ "statcan_food": {
+  "name": "Statistics Canada, average retail prices (tables 18-10-0002 and 18-10-0245)",
+  "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Statistics Canada Open Licence",
+  "licenceUrl": "https://www.statcan.gc.ca/en/reference/licence",
+  "termsRead": false,
+  "about": "Canada average. An older and a newer table are joined only where they agree within 7% in the years both cover.",
+  "check": "Licence page not read."
+ },
+ "statcan_gas": {
+  "name": "Statistics Canada, average retail prices for gasoline (table 18-10-0001)",
+  "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Statistics Canada Open Licence",
+  "licenceUrl": "https://www.statcan.gc.ca/en/reference/licence",
+  "termsRead": false,
+  "about": "Self-service pump price in Toronto.",
+  "check": "Licence page not read."
+ },
+ "anp": {
+  "name": "ANP, Brazilian National Petroleum Agency, fuel price survey",
+  "url": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/serie-historica-do-levantamento-de-precos",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "CC BY-ND 3.0 (gov.br site content)",
+  "licenceUrl": "https://creativecommons.org/licenses/by-nd/3.0/",
+  "termsRead": true,
+  "about": "National average, average of the monthly prices.",
+  "check": "The licence does not allow changed versions (\"ND\"). The site shows yearly averages worked out from monthly figures. ANP not asked."
+ },
+ "ipea": {
+  "name": "Ipeadata, minimum wage in force",
+  "url": "http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=1739471028",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Free to use with citation",
+  "termsRead": false,
+  "about": "The legal minimum monthly wage in July of each year.",
+  "check": "Terms page not read."
+ },
+ "ipea_fx": {
+  "name": "Ipeadata / Central Bank of Brazil, commercial exchange rate",
+  "url": "http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=38590",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Free to use with citation",
+  "termsRead": false,
+  "about": "Used instead of the World Bank rate for Brazil, which does not match its own GDP figures before 1990.",
+  "check": "Terms page not read."
+ },
+ "psa": {
+  "name": "Philippine Statistics Authority, OpenSTAT retail prices",
+  "url": "https://openstat.psa.gov.ph/",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Open data, credited to PSA",
+  "termsRead": false,
+  "about": "National average. An older and a newer table are joined only where they agree within 7% in the years both cover.",
+  "check": "The terms page would not load."
+ },
+ "pakfin": {
+  "name": "Pakistan Economic Survey, statistical supplement, tables 7.8 to 7.12",
+  "url": "https://www.finance.gov.pk/survey_2026.html",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Government publication, credited",
+  "termsRead": false,
+  "about": "Average of retail prices in 17 cities for the financial year, July to June.",
+  "check": "The terms page would not load."
+ },
+ "nbs": {
+  "name": "Nigeria National Bureau of Statistics, Premium Motor Spirit Price Watch",
+  "url": "https://nigerianstat.gov.ng/elibrary",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Government publication, credited",
+  "termsRead": false,
+  "about": "National average pump price, average of the monthly reports.",
+  "check": "No terms found."
+ },
+ "press_in_petrol": {
+  "name": "freefincal.com, compiled Delhi petrol price list",
+  "url": "https://freefincal.com/india-petrol-diesel-historical-price-data/",
+  "retrieved": "2026-12-31",
+  "tier": "press",
+  "licence": "Copyright of the site; single figures quoted with credit",
+  "termsRead": true,
+  "about": "A personal finance site’s list of price revisions from 1989, for the years before the official table begins in 2002.",
+  "check": "Copyright of the site. Used with credit; permission not asked."
+ },
+ "in_budget": {
+  "name": "Union Budget speeches and memoranda, Government of India; India Post tariff page",
+  "url": "https://www.indiabudget.gov.in/bspeech.php",
+  "retrieved": "2026-12-31",
+  "tier": "official",
+  "licence": "Government publication, credited",
+  "termsRead": false,
+  "about": "Postal rates as the finance minister announced them. Only years where a later speech confirms the earlier rate are used, and years when the rate changed are left out.",
+  "check": "No terms page read."
+ }
+}

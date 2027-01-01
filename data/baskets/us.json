@@ -1,0 +1,23 @@
+{
+ "country": "US",
+ "why": "Large X audience; deep official price records (BLS, EIA, USPS).",
+ "items": [
+  {"id": "gas", "name": {"en": "Gasoline, 1 gallon"}, "series": "us_000074714", "tier": "official", "group": "retail"},
+  {"id": "gas_leaded", "name": {"en": "Gasoline, 1 gallon"}, "series": "us_gas_leaded", "tier": "official", "group": "retail", "show": true, "note": {"en": "Then: leaded regular. Now: unleaded regular, because leaded is no longer sold."}, "nowSeries": "us_000074714"},
+  {"id": "milk", "name": {"en": "Milk, 1 gallon"}, "series": "us_0000709112", "tier": "official", "group": "retail"},
+  {"id": "eggs", "name": {"en": "Eggs, a dozen"}, "series": "us_0000708111", "tier": "official", "group": "retail"},
+  {"id": "bread", "name": {"en": "White bread, 1 lb"}, "series": "us_0000702111", "tier": "official", "group": "retail"},
+  {"id": "coffee", "name": {"en": "Ground coffee, 1 lb"}, "series": "us_0000717311", "tier": "official", "group": "retail"},
+  {"id": "beef", "name": {"en": "Ground beef, 1 lb"}, "series": "us_0000703112", "tier": "official", "group": "retail"},
+  {"baseline": "bigmac"},
+  {"id": "stamp", "name": {"en": "First-class stamp"}, "series": "us_stamp", "tier": "official", "group": "retail"},
+  {"id": "bacon", "name": {"en": "Bacon, 1 lb"}, "series": "us_0000704111", "tier": "official", "group": "retail"},
+  {"id": "icecream", "name": {"en": "Ice cream, half gallon"}, "series": "us_0000710411", "tier": "official", "group": "retail"},
+  {"id": "bananas", "name": {"en": "Bananas, 1 lb"}, "series": "us_0000711211", "tier": "official", "group": "retail"},
+  {"id": "chicken", "name": {"en": "Whole chicken, 1 lb"}, "series": "us_0000706111", "tier": "official", "group": "retail"},
+  {"id": "sugar", "name": {"en": "Sugar, 1 lb"}, "series": "us_0000715211", "tier": "official", "group": "retail"},
+  {"baseline": "gold"},
+  {"baseline": "gbp"},
+  {"baseline": "gdp"}
+ ]
+}

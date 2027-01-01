@@ -1,0 +1,169 @@
+{
+  "site": "Birth-Year Receipt",
+  "homeTitle": "What did things cost the year you were born?",
+  "homeDescription": "Pick the country you grew up in and the year you were born. Get a shop receipt of what everyday things cost then and now, in your own currency.",
+  "homeLead": "Get the receipt. Real prices from {n} countries, each one with its source.",
+  "q1": "Where did you grow up?",
+  "suggest": "{country}?",
+  "search": "Type a country",
+  "noMatch": "No country matches that. Try another spelling.",
+  "q2": "What year were you born?",
+  "yearsHint": "Prices in {currency}, for {from} to {to}.",
+  "gapsHint": "No data for {gaps}.",
+  "earlier": "Born before {from}? {from} is the closest year we have.",
+  "changeCountry": "Change",
+  "typed": "Year so far: {year}",
+  "deleteDigit": "Delete last digit",
+  "print": "Print my receipt",
+  "privacy": "No cookies, no sign-up. We don't store or track what you pick.",
+  "shop": "{year} Mart",
+  "branch": "{country} branch",
+  "serial": "Bill {serial}",
+  "checked": "Prices checked {date}",
+  "money": "Then in {then}. Now in {now}.",
+  "item": "Item",
+  "now": "Now",
+  "times": "Change",
+  "pegged": "Official rate. A sharp devaluation followed.",
+  "basket": "One of each ({n} everyday items)",
+  "basketShort": "One of each",
+  "cpi": "What {then} bought in {year} costs {now} now",
+  "sourcesLink": "Where these prices come from",
+  "jokes": [
+    "No refunds. No returns to {year}.",
+    "{age} years of loyalty points. Worth: nothing.",
+    "Please keep this receipt to prove your age.",
+    "Prices may have gone up while you were growing up.",
+    "Customer reported missing: {year}.",
+    "Thank you for ageing with us.",
+    "Unexpected adult in the bagging area.",
+    "Your change: everything.",
+    "Goods sold in {year} cannot be exchanged for goods sold today."
+  ],
+  "countryLabel": "Country",
+  "yearLabel": "Year",
+  "dadTitle": "Now print your dad's",
+  "dadLead": "Or your mum's, your nan's, your boss's. The two receipts line up side by side.",
+  "dadButton": "Print it next to mine",
+  "compareTitle": "{a} and {b}, side by side",
+  "compareLine": "The {year} basket costs {times} what it did.",
+  "compareCpi": "{then} of shopping in {year} costs {now} now.",
+  "compareBoth": "{item} was {a} in {ya} and {b} in {yb}.",
+  "compareKey": "Highlighted: the biggest price jumps on each receipt.",
+  "compareCopy": "Copy link to both",
+  "comparePicture": "Save both as a picture",
+  "loading": "Printing",
+  "failed": "That didn't load. Check your connection and try again.",
+  "share": "Share it",
+  "retry": "Try again",
+  "shareNative": "Share the picture",
+  "shareAgain": "The picture is ready. Tap the button again to share it.",
+  "tall": "Save tall picture",
+  "wide": "Save wide picture",
+  "x": "Post on X",
+  "whatsapp": "WhatsApp",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "saved": "Picture saved",
+  "post": "I was born in {year} ({country}). {item} cost {then}. Now it's {now}. What was yours?",
+  "postCpi": "I was born in {year} ({country}). What {then} bought back then costs {now} now. What was yours?",
+  "yours": "What was yours?",
+  "ogTitle": "What things cost in {year}: {country}",
+  "ogDescription": "{item}: {then} in {year}, {now} now. See the whole receipt, then print your own.",
+  "ogDescriptionCpi": "What {then} bought in {year} costs {now} now. See the whole receipt, then print your own.",
+  "more": "and {n} more on the receipt",
+  "thinTitle": "We don't have enough for this year yet",
+  "thinBody": "{country} {year} has too few prices we can trust, and we'd rather not guess. The closest year that works is {near}.",
+  "thinButton": "Print {near} instead",
+  "lostTitle": "This page isn't in the shop",
+  "lostBody": "Pick a country and a year, and we'll print you a receipt.",
+  "lostButton": "Start again",
+  "sourcesTitle": "Where the prices come from",
+  "sourcesDescription": "The source, date and licence for every price on Birth-Year Receipt, and how the comparisons are worked out.",
+  "home": "Start again",
+  "ready": "Your receipt is ready.",
+  "sourcesLead": "Every price on a receipt comes from a published source. We copy the number, we don't guess it. Where a year is missing, it stays missing.",
+  "sourcesUpdated": "Prices last checked on {date}. This site has {receipts} receipts for {n} countries.",
+  "sourcesJump": "Find your country",
+  "sourcesSections": [
+    {
+      "h": "How to read a receipt",
+      "p": [
+        "“Then” is the average price for the birth year, in the money people used that year. “Now” is the newest figure the same source has published, with its date printed next to it. Some sources are slow, so “now” can be a year or two old.",
+        "The multiple is “now” divided by “then”. If the country changed its currency in between, both are turned into today's money first, so 2× always means twice the price.",
+        "“One of each” adds up the everyday items on that receipt. It is a fun total, not an official basket, and it can't be compared between countries."
+      ]
+    },
+    {
+      "h": "If you grew up in another city",
+      "p": [
+        "Some prices are only published for one city. The receipt says so, as in “Petrol, 1 litre (Delhi)”. Taxes and transport differ, so what your family paid was probably close but not the same. In India, for example, petrol costs more in Mumbai than in Delhi.",
+        "Food prices marked with a market name are averages of that market, or of the few markets the source visited."
+      ]
+    },
+    {
+      "h": "World prices turned into local money",
+      "p": [
+        "“Gold (world price)” is the yearly world price in US dollars, multiplied by that year's official exchange rate. It is not what a local jeweller charged, which would include tax and making charges. “One US dollar” is the same official rate.",
+        "In some years and countries the official rate was far from the street rate. Where a sharp devaluation came soon after, the line carries a small note, because the jump looks bigger than what people lived through."
+      ]
+    },
+    {
+      "h": "What 100 bought then",
+      "p": [
+        "This line uses the consumer price index, which follows the cost of a whole basket of goods. It shows how prices moved in general. We never use it to work out the price of a real item."
+      ]
+    },
+    {
+      "h": "GDP per person",
+      "p": [
+        "This is the whole economy divided by everyone in it, children included. It is not a salary and not a typical income. It is there to show how much the money itself has changed."
+      ]
+    },
+    {
+      "h": "Years that don't start in January",
+      "p": [
+        "India's gold and silver prices are averages for the financial year, April to March. Pakistan's shop prices run July to June. Your birth year gets the financial year that started in it, so 1998 shows 1998/99."
+      ]
+    },
+    {
+      "h": "Countries that changed their money",
+      "p": [
+        "Your receipt shows the money of the time: marks in 1975, francs in 1998, old lira in Turkey. We use the currency that was legal tender on 1 July of that year, and the official conversion rate to today's money.",
+        "For France and Germany some old prices are published in euros only. We turn those back into francs or marks at the fixed rate."
+      ]
+    },
+    {
+      "h": "Prices from outside official tables",
+      "p": [
+        "Official tables come first. If a price comes from a motoring club, a newspaper or a finance site instead, the source list below marks it as “press”. {press}"
+      ]
+    },
+    {
+      "h": "Years and countries we leave out",
+      "p": [
+        "A receipt needs at least three lines. If we can't fill them from real data, we don't offer that year. A few countries are missing completely, because their figures aren't published or changed too wildly to be fair."
+      ]
+    },
+    {
+      "h": "Your privacy",
+      "p": [
+        "There are no cookies, accounts or ads. When you print from the front page, your year stays in your browser. The browser only downloads the price file for your country. If you open or reload a receipt's own address, our host sees that address, like on any website, and we don't store or track it.",
+        "{counting}"
+      ]
+    }
+  ],
+  "countingOn": "We count visits with Cloudflare Web Analytics. It runs in an empty frame, so it can't see the country or year.",
+  "countingOff": "We don't run any visit counter.",
+  "pressNone": "There are none on the site right now.",
+  "pressSome": "On the site now: {list}.",
+  "sourcesByCountry": "Country by country",
+  "sourcesList": "All sources and licences",
+  "sourcesRow": "{from} to {to}",
+  "licence": "Licence",
+  "lastRead": "Last read {date}",
+  "press": "press",
+  "cpiItem": "What 100 bought then",
+  "compareLineFar": "{country} {year}: the basket costs {times} what it did.",
+  "compareCpiFar": "{country} {year}: what cost {then} costs {now} now."
+}

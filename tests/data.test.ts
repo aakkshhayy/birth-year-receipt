@@ -1,0 +1,61 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { makeReceipt, nearestYear, hasYear } from '../src/lib/receipt.ts'; import { money, times, eraOf } from '../src/lib/money.ts'; import type { Country, IndexEntry } from '../src/lib/types.ts';
+const J = (p: string) => JSON.parse(readFileSync(new URL('../data/' + p, import.meta.url), 'utf8'));
+const load = (cc: string): Country => J(`countries/${cc}.json`), index: IndexEntry[] = J('countries/index.json'), sources = J('config/sources.json'), approved: string[] = J('config/press_approved.json').approved;
+const nb = (s: string) => s.replace(/\u00a0/g, ' ');
+const then = (cc: string, id: string, y: number) => load(cc).items.find((i) => i.id === id)?.y[y];
+const now = (cc: string, id: string) => load(cc).items.find((i) => i.id === id)?.now;
+const newest = (cc: string, id: string, file: string) => { const n = J(`series/${file}.json`).now, [v, d] = now(cc, id)!; assert.ok(Math.abs(v / n.v - 1) < 1e-5, `${v}, the source says ${n.v}`); assert.equal(d, n.d); }; // "now" changes with every update, so it is checked against the source file
+
+test('brief: India gold, Mumbai (RBI)', () => { assert.equal(then('in', 'gold10', 2000), 4473.6); newest('in', 'gold10', 'in_gold_10g'); });
+test('brief: India petrol, Delhi (PPAC)', () => { const d = J('series/in_petrol_delhi.json').dated; assert.equal(d['2004-08-01'], 36.81); assert.equal(d['2017-06-01'], 66.91); });
+
+// Values read off the source tables by hand
+const KNOWN: [string, string, number, number, number?][] = [
+  ['us', 'stamp', 1998, 0.32], ['us', 'stamp', 1975, 0.1], ['us', 'gas_leaded', 1975, 0.567], ['us', 'gas', 1998, 1.059, 0.001], ['us', 'bread', 1998, 0.86, 0.001],
+  ['gb', 'bread', 1998, 0.51], ['gb', 'petrol', 1998, 0.65], ['gb', 'pint', 1998, 1.89],
+  ['in', 'petrol', 2010, 51.45], ['in', 'gold10', 1998, 4268.17], ['in', 'silver', 1998, 7855.33], ['in', 'postcard', 1975, 0.15], ['in', 'postcard', 1998, 0.25],
+  ['jp', 'cinema', 1998, 1825], ['jp', 'postcard', 1998, 50], ['jp', 'haircut', 1975, 1430], ['jp', 'bread', 1975, 238],
+  ['fr', 'baguette', 2010, 3.35, 0.12], ['fr', 'baguette', 1998, 2.45 * 6.55957, 0.01], ['fr', 'petrol', 1998, 0.93 * 6.55957, 0.01],
+  ['ca', 'milk', 1998, 1.42, 0.01], ['ca', 'bread', 1998, 1.31, 0.01],
+  ['br', 'minwage', 1998, 130], ['br', 'minwage', 2010, 510], ['br', 'minwage', 1975, 532.8, 0.01],
+  ['ph', 'rice', 1998, 19.03], ['ph', 'egg', 1998, 2.85], ['ph', 'galunggong', 1998, 47.42],
+  ['pk', 'mutton', 1998, 106.46], ['pk', 'sugar', 1998, 19.08], ['pk', 'beef', 1975, 6.45],
+  ['ng', 'petrol', 2018, 154.83, 0.01],
+];
+for (const [cc, id, y, v, tol = 0] of KNOWN) test(`${cc} ${id} ${y} = ${v}`, () => { const got = then(cc, id, y)!; assert.ok(got !== undefined && Math.abs(got - v) <= tol + 1e-9, `got ${got}`); });
+test('ng petrol now', () => newest('ng', 'petrol', 'ng_petrol'));
+
+const row = (cc: string, y: number, id: string) => { const c = load(cc), r = makeReceipt(c, y)!, l = r.lines.find((x) => x.id === id)!; return nb(money(l.then, c, r.era)); }, today = (cc: string, v: number) => nb(money(v, load(cc)));
+test('India receipt: rupee sign, lakh grouping', () => { assert.equal(row('in', 2000, 'gold10'), '₹4,473.60'); assert.equal(today('in', 118421), '₹1,18,421'); assert.equal(today('in', 235929), '₹2,35,929'); });
+test('US receipt: dollars, comma groups, two decimals', () => { assert.equal(row('us', 1998, 'gold'), '$294.00'); assert.equal(today('us', 3442), '$3,442.00'); });
+test('Germany receipt: marks then, euros now, comma decimals, sign last', () => { assert.equal(row('de', 1998, 'mass'), '10,95 DM'); assert.equal(today('de', 15.33), '15,33 €'); assert.equal(today('de', 1184.2), '1.184,20 €'); assert.equal(makeReceipt(load('de'), 1998)!.era!.name, 'Deutsche Marks'); });
+test('Germany uses euros from 2002', () => { assert.equal(eraOf(load('de'), 2001)!.code, 'DEM'); assert.equal(eraOf(load('de'), 2002), null); });
+test('Japan receipt: yen, no decimals', () => { assert.equal(row('jp', 1998, 'cinema'), '¥1,825'); assert.equal(row('jp', 1998, 'petrol'), '¥100'); assert.equal(today('jp', 1933), '¥1,933'); });
+test('France: multiple goes through the official rate', () => { const r = makeReceipt(load('fr'), 1998)!, l = r.lines.find((x) => x.id === 'baguette')!; assert.equal(r.era!.code, 'FRF'); assert.ok(Math.abs(l.times - l.now / 2.45) < 0.01); });
+test('Türkiye 1998: old lira then, new lira now, readable', () => { const c = load('tr'), r = makeReceipt(c, 1998)!; assert.equal(r.era!.name, 'old Turkish lira'); const l = r.lines.find((x) => x.id === 'usd')!; assert.equal(nb(money(l.then, c, r.era)), 'TL 260.724'); assert.ok(Math.abs(l.times / (l.now / 0.260724) - 1) < 1e-4); });
+test('Brazil 1985: cruzeiros, multiples in words', () => { const r = makeReceipt(load('br'), 1985)!; assert.equal(r.era!.symbol, 'Cr$'); assert.match(times(r.lines.find((l) => l.id === 'minwage')!.times), /^\d+ billion×$/); });
+test('multiples read well', () => { assert.deepEqual([0.8, 2.44, 38.2, 1250, 8.4e12].map((x) => times(x)), ['0.8×', '2.4×', '38×', '1,250×', '8.4 trillion×']); });
+
+test('every price has a source with name, link, date, licence and tier; press items only if approved', () => {
+  for (const e of index) for (const i of load(e.code.toLowerCase()).items) {
+    const s = sources[i.src]; assert.ok(s?.name && /^https?:\/\//.test(s.url) && /^\d{4}-\d\d-\d\d$/.test(s.retrieved) && s.licence, `${e.code} ${i.id}`); assert.equal(i.tier, s.tier, `${e.code} ${i.id} tier`);
+    if (i.tier === 'press') assert.ok(approved.includes(`${e.code}/${i.id}`), `${e.code}/${i.id} is not approved`);
+  }
+});
+test('every offered country and year prints at least three finite, positive lines that fit', () => {
+  let n = 0;
+  for (const e of index) { const c = load(e.code.toLowerCase());
+    for (let y = e.years[0]; y <= e.years[1]; y++) { const r = makeReceipt(c, y); if (e.gaps.includes(y)) { assert.equal(r, null); continue; }
+      assert.ok(r && r.lines.length >= 3, `${e.code} ${y}`); n++; assert.ok(r.lines.length <= 13, `${e.code} ${y} too long`);
+      for (const l of r.lines) { const a = nb(money(l.then, c, r.era)), b = nb(money(l.now, c)), t = times(l.times); assert.ok(l.then > 0 && l.now > 0 && Number.isFinite(l.times)); assert.ok(l.nowDate.slice(0, 4) > String(y), `${e.code} ${y} ${l.id}: now is not later than then`);
+        assert.ok(/[1-9]/.test(a) && /[1-9]/.test(b), `${e.code} ${y} ${l.id}: shows as zero (${a}, ${b})`); assert.ok(a.length + b.length <= 34 && t.length <= 16 && l.name.length <= 48, `${e.code} ${y} ${l.id}: too wide (${l.name} ${a} ${b} ${t})`); } } }
+  assert.ok(n > 9000);
+});
+test('thin years point to the nearest working year', () => { const e = index.find((x) => x.code === 'GH')!; assert.ok(!hasYear(e, 1980)); assert.ok(hasYear(e, nearestYear(e, 1980))); assert.equal(makeReceipt(load('gh'), 1980), null); });
+test('launch receipts for 1998 have at least three lines; country files stay small', () => { for (const e of index.filter((x) => x.launch)) assert.ok(makeReceipt(load(e.code.toLowerCase()), 1998)!.lines.length >= 3); for (const f of readdirSync(new URL('../data/countries', import.meta.url))) if (f !== 'index.json') assert.ok(statSync(new URL('../data/countries/' + f, import.meta.url)).size < 25000, f); });
+test('no jumps that look like a unit or currency mistake', () => {
+  const odd: string[] = [];
+  for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) { const y = Object.keys(i.y).map(Number); for (const a of y) if (i.y[a + 1]) { const p = (k: number) => i.y[k] / (eraOf(c, k)?.per ?? 1), r = p(a + 1) / p(a); if ((r > 6 || r < 0.35) && i.group === 'retail' && !(e.code === 'BR' && a < 1994 /* Brazil really had prices rise twentyfold a year */)) odd.push(`${e.code} ${i.id} ${a}: ${r.toFixed(2)}`); } } }
+  assert.deepEqual(odd, []);
+});

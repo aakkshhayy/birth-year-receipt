@@ -1,0 +1,11 @@
+{
+ "_about": "Lines every country can get. World data only; no country is named here.",
+ "gold": {"name": {"en": "Gold, 1 gram (world price)"}, "src": "wb_gold", "tier": "official", "group": "ref", "note": {"en": "World price converted at that year's official exchange rate, not a local shop price."}},
+ "usd": {"name": {"en": "One US dollar"}, "src": "wb_fx", "tier": "official", "group": "ref", "note": {"en": "Official rate, average for the year."}},
+ "gbp": {"name": {"en": "One British pound"}, "src": "wb_fx", "tier": "official", "group": "ref", "note": {"en": "Official rate, average for the year."}},
+ "gdp": {"name": {"en": "GDP per person (not a salary)"}, "src": "wb_gdp", "tier": "official", "group": "ref", "note": {"en": "The whole economy divided by everyone in it. Not a salary."}},
+ "bigmac": {"name": {"en": "Big Mac"}, "src": "bigmac", "tier": "official", "group": "retail"},
+ "bigmac_ez": {"name": {"en": "Big Mac, euro area average"}, "src": "bigmac", "tier": "official", "group": "retail"},
+ "petrol_eu": {"name": {"en": "Petrol, 1 litre"}, "src": "ec_oil", "tier": "official", "group": "retail"},
+ "diesel_eu": {"name": {"en": "Diesel, 1 litre"}, "src": "ec_oil", "tier": "official", "group": "retail"}
+}

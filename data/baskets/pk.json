@@ -1,0 +1,23 @@
+{
+ "country": "PK",
+ "why": "Large X audience; the Economic Survey has kitchen prices back to 1949.",
+ "note": {"until": 9999, "en": "Shop prices are averages for the financial year, July to June, that starts in the birth year."},
+ "items": [
+  {"id": "tea", "name": {"en": "Cup of tea"}, "series": "pk_tea_cup", "tier": "official", "group": "retail"},
+  {"id": "beef_plate", "name": {"en": "Plate of beef curry"}, "series": "pk_beef_plate", "tier": "official", "group": "retail"},
+  {"id": "daal_plate", "name": {"en": "Plate of daal"}, "series": "pk_daal_plate", "tier": "official", "group": "retail"},
+  {"id": "milk", "name": {"en": "Fresh milk, 1 litre"}, "series": "pk_milk", "tier": "official", "group": "retail"},
+  {"id": "eggs", "name": {"en": "Eggs, a dozen"}, "series": "pk_eggs", "tier": "official", "group": "retail"},
+  {"id": "basmati", "name": {"en": "Basmati rice, 1 kg"}, "series": "pk_basmati", "tier": "official", "group": "retail"},
+  {"id": "sugar", "name": {"en": "Sugar, 1 kg"}, "series": "pk_sugar", "tier": "official", "group": "retail"},
+  {"id": "mutton", "name": {"en": "Mutton, 1 kg"}, "series": "pk_mutton", "tier": "official", "group": "retail"},
+  {"id": "beef", "name": {"en": "Beef, 1 kg"}, "series": "pk_beef", "tier": "official", "group": "retail"},
+  {"baseline": "bigmac"},
+  {"id": "bread", "name": {"en": "Plain bread"}, "series": "pk_bread", "tier": "official", "group": "retail"},
+  {"id": "onions", "name": {"en": "Onions, 1 kg"}, "series": "pk_onion", "tier": "official", "group": "retail"},
+  {"id": "potatoes", "name": {"en": "Potatoes, 1 kg"}, "series": "pk_potato", "tier": "official", "group": "retail"},
+  {"baseline": "gold"},
+  {"baseline": "usd"},
+  {"baseline": "gdp"}
+ ]
+}

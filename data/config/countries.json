@@ -1,0 +1,18 @@
+{
+ "_about": "Exceptions only. Everything not listed here (name, currency, locale, start year) comes from Unicode CLDR.",
+ "exclude": {"ZW": "currency replaced too often to convert honestly", "VE": "currency replaced too often to convert honestly", "SO": "no usable official exchange rate or prices"},
+ "start": {"AO": 2000, "EC": 2001, "SV": 2001, "IQ": 2004, "MM": 2012, "CD": 1999, "GW": 1998, "GQ": 1985, "AW": 1987, "CZ": 1993, "RS": 1995, "BA": 1999, "MK": 1994, "XK": 2002, "ME": 2002, "TL": 2000, "NI": 1992, "AF": 2003,
+  "SI": 1992, "SK": 1993, "HR": 1995, "BY": 1995, "AZ": 1994, "UA": 1993, "RU": 1992, "KE": 1967, "ZA": 1961, "FI": 1963, "BD": 1972, "BT": 1975, "GH": 1968, "MR": 1974, "ML": 1963, "ID": 1966, "NG": 1960, "KR": 1960, "PL": 1960, "PK": 1949, "IN": 1947, "JP": 1949, "SL": 1965, "MZ": 1980, "UG": 1967, "TJ": 1996, "TM": 1994, "ST": 1978, "PE": 1960, "UY": 1960, "CL": 1960, "SD": 1960,
+  "BJ": 1960, "BF": 1960, "CF": 1960, "CM": 1960, "CG": 1960, "GA": 1960, "TD": 1960, "CI": 1960, "NE": 1960, "SN": 1960, "TG": 1960, "ET": 1960, "LK": 1960, "NC": 1960, "PF": 1960, "CV": 1960, "KM": 1960, "HT": 1960, "PA": 1960, "NP": 1967, "CU": 1970},
+ "dollarUsers": ["US", "PR", "EC", "SV", "TL", "PA", "GU", "AS", "VI", "MP", "TC", "VG", "FM", "MH", "PW"],
+ "currencyNow": {"CW": "XCG", "SX": "XCG", "PS": "ILS", "CU": "CUP", "HT": "HTG", "PA": "PAB", "LS": "LSL", "NA": "NAD", "BT": "BTN", "BG": "EUR", "LR": "LRD", "TR": "TRY", "SY": "SYP"},
+ "skipGdp": ["LR"],
+ "euroFrom": {"AT": 1999, "BE": 1999, "DE": 1999, "ES": 1999, "FI": 1999, "FR": 1999, "IE": 1999, "IT": 1999, "LU": 1999, "NL": 1999, "PT": 1999, "MC": 1999, "SM": 1999, "GR": 2001, "SI": 2007, "CY": 2008, "MT": 2008, "SK": 2009, "EE": 2011, "LV": 2014, "LT": 2015, "HR": 2023, "BG": 2026},
+ "fxDivide": {"SY": {"until": 2025, "by": 100}},
+ "goldUnit": {"US": ["oz", 31.1034768], "GB": ["oz", 31.1034768], "PK": ["tola", 11.6638038], "IN": ["10g", 10]},
+ "goldName": {"oz": {"en": "Gold, 1 ounce (world price)"}, "tola": {"en": "Gold, 1 tola (world price)"}, "10g": {"en": "Gold, 10 grams (world price)"}},
+ "bigmacWrittenIn": {"_why": "The Economist labels these rows with the newer code, but the numbers are plainly in the older money (Turkey 2004: 3,950,000; 2005: 4.00).", "TR": {"2002": "TRL", "2003": "TRL", "2004": "TRL"}, "PL": {"1994": "PLZ"}, "LT": {"2014": "LTL"}},
+ "name": {"HK": {"en": "Hong Kong"}, "MO": {"en": "Macao"}, "PS": {"en": "Palestine"}, "MM": {"en": "Myanmar"}, "CD": {"en": "DR Congo"}, "CG": {"en": "Congo (Brazzaville)"}},
+ "_symbol": "Signs the receipt typeface does not have, or that read badly, use the letters people write.",
+ "symbol": {"XOF": "CFA", "XAF": "FCFA", "XCG": "Cg", "SYP": "£S", "AMD": "AMD", "BDT": "Tk", "KHR": "KHR", "AZN": "AZN", "GEL": "GEL", "KGS": "сом"}
+}

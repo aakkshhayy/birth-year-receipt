@@ -1,0 +1,1087 @@
+{
+"AW": {
+"id": "ABW",
+"region": "Latin America & Caribbean",
+"capital": "Oranjestad"
+},
+"AF": {
+"id": "AFG",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Kabul"
+},
+"AO": {
+"id": "AGO",
+"region": "Sub-Saharan Africa",
+"capital": "Luanda"
+},
+"AL": {
+"id": "ALB",
+"region": "Europe & Central Asia",
+"capital": "Tirane"
+},
+"AD": {
+"id": "AND",
+"region": "Europe & Central Asia",
+"capital": "Andorra la Vella"
+},
+"AE": {
+"id": "ARE",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Abu Dhabi"
+},
+"AR": {
+"id": "ARG",
+"region": "Latin America & Caribbean",
+"capital": "Buenos Aires"
+},
+"AM": {
+"id": "ARM",
+"region": "Europe & Central Asia",
+"capital": "Yerevan"
+},
+"AS": {
+"id": "ASM",
+"region": "East Asia & Pacific",
+"capital": "Pago Pago"
+},
+"AG": {
+"id": "ATG",
+"region": "Latin America & Caribbean",
+"capital": "Saint John's"
+},
+"AU": {
+"id": "AUS",
+"region": "East Asia & Pacific",
+"capital": "Canberra"
+},
+"AT": {
+"id": "AUT",
+"region": "Europe & Central Asia",
+"capital": "Vienna"
+},
+"AZ": {
+"id": "AZE",
+"region": "Europe & Central Asia",
+"capital": "Baku"
+},
+"BI": {
+"id": "BDI",
+"region": "Sub-Saharan Africa",
+"capital": "Bujumbura"
+},
+"BE": {
+"id": "BEL",
+"region": "Europe & Central Asia",
+"capital": "Brussels"
+},
+"BJ": {
+"id": "BEN",
+"region": "Sub-Saharan Africa",
+"capital": "Porto-Novo"
+},
+"BF": {
+"id": "BFA",
+"region": "Sub-Saharan Africa",
+"capital": "Ouagadougou"
+},
+"BD": {
+"id": "BGD",
+"region": "South Asia",
+"capital": "Dhaka"
+},
+"BG": {
+"id": "BGR",
+"region": "Europe & Central Asia",
+"capital": "Sofia"
+},
+"BH": {
+"id": "BHR",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Manama"
+},
+"BS": {
+"id": "BHS",
+"region": "Latin America & Caribbean",
+"capital": "Nassau"
+},
+"BA": {
+"id": "BIH",
+"region": "Europe & Central Asia",
+"capital": "Sarajevo"
+},
+"BY": {
+"id": "BLR",
+"region": "Europe & Central Asia",
+"capital": "Minsk"
+},
+"BZ": {
+"id": "BLZ",
+"region": "Latin America & Caribbean",
+"capital": "Belmopan"
+},
+"BM": {
+"id": "BMU",
+"region": "North America",
+"capital": "Hamilton"
+},
+"BO": {
+"id": "BOL",
+"region": "Latin America & Caribbean",
+"capital": "La Paz"
+},
+"BR": {
+"id": "BRA",
+"region": "Latin America & Caribbean",
+"capital": "Brasilia"
+},
+"BB": {
+"id": "BRB",
+"region": "Latin America & Caribbean",
+"capital": "Bridgetown"
+},
+"BN": {
+"id": "BRN",
+"region": "East Asia & Pacific",
+"capital": "Bandar Seri Begawan"
+},
+"BT": {
+"id": "BTN",
+"region": "South Asia",
+"capital": "Thimphu"
+},
+"BW": {
+"id": "BWA",
+"region": "Sub-Saharan Africa",
+"capital": "Gaborone"
+},
+"CF": {
+"id": "CAF",
+"region": "Sub-Saharan Africa",
+"capital": "Bangui"
+},
+"CA": {
+"id": "CAN",
+"region": "North America",
+"capital": "Ottawa"
+},
+"CH": {
+"id": "CHE",
+"region": "Europe & Central Asia",
+"capital": "Bern"
+},
+"JG": {
+"id": "CHI",
+"region": "Europe & Central Asia",
+"capital": ""
+},
+"CL": {
+"id": "CHL",
+"region": "Latin America & Caribbean",
+"capital": "Santiago"
+},
+"CN": {
+"id": "CHN",
+"region": "East Asia & Pacific",
+"capital": "Beijing"
+},
+"CI": {
+"id": "CIV",
+"region": "Sub-Saharan Africa",
+"capital": "Yamoussoukro"
+},
+"CM": {
+"id": "CMR",
+"region": "Sub-Saharan Africa",
+"capital": "Yaounde"
+},
+"CD": {
+"id": "COD",
+"region": "Sub-Saharan Africa",
+"capital": "Kinshasa"
+},
+"CG": {
+"id": "COG",
+"region": "Sub-Saharan Africa",
+"capital": "Brazzaville"
+},
+"CO": {
+"id": "COL",
+"region": "Latin America & Caribbean",
+"capital": "Bogota"
+},
+"KM": {
+"id": "COM",
+"region": "Sub-Saharan Africa",
+"capital": "Moroni"
+},
+"CV": {
+"id": "CPV",
+"region": "Sub-Saharan Africa",
+"capital": "Praia"
+},
+"CR": {
+"id": "CRI",
+"region": "Latin America & Caribbean",
+"capital": "San Jose"
+},
+"CU": {
+"id": "CUB",
+"region": "Latin America & Caribbean",
+"capital": "Havana"
+},
+"CW": {
+"id": "CUW",
+"region": "Latin America & Caribbean",
+"capital": "Willemstad"
+},
+"KY": {
+"id": "CYM",
+"region": "Latin America & Caribbean",
+"capital": "George Town"
+},
+"CY": {
+"id": "CYP",
+"region": "Europe & Central Asia",
+"capital": "Nicosia"
+},
+"CZ": {
+"id": "CZE",
+"region": "Europe & Central Asia",
+"capital": "Prague"
+},
+"DE": {
+"id": "DEU",
+"region": "Europe & Central Asia",
+"capital": "Berlin"
+},
+"DJ": {
+"id": "DJI",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Djibouti"
+},
+"DM": {
+"id": "DMA",
+"region": "Latin America & Caribbean",
+"capital": "Roseau"
+},
+"DK": {
+"id": "DNK",
+"region": "Europe & Central Asia",
+"capital": "Copenhagen"
+},
+"DO": {
+"id": "DOM",
+"region": "Latin America & Caribbean",
+"capital": "Santo Domingo"
+},
+"DZ": {
+"id": "DZA",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Algiers"
+},
+"EC": {
+"id": "ECU",
+"region": "Latin America & Caribbean",
+"capital": "Quito"
+},
+"EG": {
+"id": "EGY",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Cairo"
+},
+"ER": {
+"id": "ERI",
+"region": "Sub-Saharan Africa",
+"capital": "Asmara"
+},
+"ES": {
+"id": "ESP",
+"region": "Europe & Central Asia",
+"capital": "Madrid"
+},
+"EE": {
+"id": "EST",
+"region": "Europe & Central Asia",
+"capital": "Tallinn"
+},
+"ET": {
+"id": "ETH",
+"region": "Sub-Saharan Africa",
+"capital": "Addis Ababa"
+},
+"FI": {
+"id": "FIN",
+"region": "Europe & Central Asia",
+"capital": "Helsinki"
+},
+"FJ": {
+"id": "FJI",
+"region": "East Asia & Pacific",
+"capital": "Suva"
+},
+"FR": {
+"id": "FRA",
+"region": "Europe & Central Asia",
+"capital": "Paris"
+},
+"FO": {
+"id": "FRO",
+"region": "Europe & Central Asia",
+"capital": "Torshavn"
+},
+"FM": {
+"id": "FSM",
+"region": "East Asia & Pacific",
+"capital": "Palikir"
+},
+"GA": {
+"id": "GAB",
+"region": "Sub-Saharan Africa",
+"capital": "Libreville"
+},
+"GB": {
+"id": "GBR",
+"region": "Europe & Central Asia",
+"capital": "London"
+},
+"GE": {
+"id": "GEO",
+"region": "Europe & Central Asia",
+"capital": "Tbilisi"
+},
+"GH": {
+"id": "GHA",
+"region": "Sub-Saharan Africa",
+"capital": "Accra"
+},
+"GI": {
+"id": "GIB",
+"region": "Europe & Central Asia",
+"capital": ""
+},
+"GN": {
+"id": "GIN",
+"region": "Sub-Saharan Africa",
+"capital": "Conakry"
+},
+"GM": {
+"id": "GMB",
+"region": "Sub-Saharan Africa",
+"capital": "Banjul"
+},
+"GW": {
+"id": "GNB",
+"region": "Sub-Saharan Africa",
+"capital": "Bissau"
+},
+"GQ": {
+"id": "GNQ",
+"region": "Sub-Saharan Africa",
+"capital": "Malabo"
+},
+"GR": {
+"id": "GRC",
+"region": "Europe & Central Asia",
+"capital": "Athens"
+},
+"GD": {
+"id": "GRD",
+"region": "Latin America & Caribbean",
+"capital": "Saint George's"
+},
+"GL": {
+"id": "GRL",
+"region": "Europe & Central Asia",
+"capital": "Nuuk"
+},
+"GT": {
+"id": "GTM",
+"region": "Latin America & Caribbean",
+"capital": "Guatemala City"
+},
+"GU": {
+"id": "GUM",
+"region": "East Asia & Pacific",
+"capital": "Agana"
+},
+"GY": {
+"id": "GUY",
+"region": "Latin America & Caribbean",
+"capital": "Georgetown"
+},
+"HK": {
+"id": "HKG",
+"region": "East Asia & Pacific",
+"capital": ""
+},
+"HN": {
+"id": "HND",
+"region": "Latin America & Caribbean",
+"capital": "Tegucigalpa"
+},
+"HR": {
+"id": "HRV",
+"region": "Europe & Central Asia",
+"capital": "Zagreb"
+},
+"HT": {
+"id": "HTI",
+"region": "Latin America & Caribbean",
+"capital": "Port-au-Prince"
+},
+"HU": {
+"id": "HUN",
+"region": "Europe & Central Asia",
+"capital": "Budapest"
+},
+"ID": {
+"id": "IDN",
+"region": "East Asia & Pacific",
+"capital": "Jakarta"
+},
+"IM": {
+"id": "IMN",
+"region": "Europe & Central Asia",
+"capital": "Douglas"
+},
+"IN": {
+"id": "IND",
+"region": "South Asia",
+"capital": "New Delhi"
+},
+"IE": {
+"id": "IRL",
+"region": "Europe & Central Asia",
+"capital": "Dublin"
+},
+"IR": {
+"id": "IRN",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Tehran"
+},
+"IQ": {
+"id": "IRQ",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Baghdad"
+},
+"IS": {
+"id": "ISL",
+"region": "Europe & Central Asia",
+"capital": "Reykjavik"
+},
+"IL": {
+"id": "ISR",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": ""
+},
+"IT": {
+"id": "ITA",
+"region": "Europe & Central Asia",
+"capital": "Rome"
+},
+"JM": {
+"id": "JAM",
+"region": "Latin America & Caribbean",
+"capital": "Kingston"
+},
+"JO": {
+"id": "JOR",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Amman"
+},
+"JP": {
+"id": "JPN",
+"region": "East Asia & Pacific",
+"capital": "Tokyo"
+},
+"KZ": {
+"id": "KAZ",
+"region": "Europe & Central Asia",
+"capital": "Astana"
+},
+"KE": {
+"id": "KEN",
+"region": "Sub-Saharan Africa",
+"capital": "Nairobi"
+},
+"KG": {
+"id": "KGZ",
+"region": "Europe & Central Asia",
+"capital": "Bishkek"
+},
+"KH": {
+"id": "KHM",
+"region": "East Asia & Pacific",
+"capital": "Phnom Penh"
+},
+"KI": {
+"id": "KIR",
+"region": "East Asia & Pacific",
+"capital": "Tarawa"
+},
+"KN": {
+"id": "KNA",
+"region": "Latin America & Caribbean",
+"capital": "Basseterre"
+},
+"KR": {
+"id": "KOR",
+"region": "East Asia & Pacific",
+"capital": "Seoul"
+},
+"KW": {
+"id": "KWT",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Kuwait City"
+},
+"LA": {
+"id": "LAO",
+"region": "East Asia & Pacific",
+"capital": "Vientiane"
+},
+"LB": {
+"id": "LBN",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Beirut"
+},
+"LR": {
+"id": "LBR",
+"region": "Sub-Saharan Africa",
+"capital": "Monrovia"
+},
+"LY": {
+"id": "LBY",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Tripoli"
+},
+"LC": {
+"id": "LCA",
+"region": "Latin America & Caribbean",
+"capital": "Castries"
+},
+"LI": {
+"id": "LIE",
+"region": "Europe & Central Asia",
+"capital": "Vaduz"
+},
+"LK": {
+"id": "LKA",
+"region": "South Asia",
+"capital": "Colombo"
+},
+"LS": {
+"id": "LSO",
+"region": "Sub-Saharan Africa",
+"capital": "Maseru"
+},
+"LT": {
+"id": "LTU",
+"region": "Europe & Central Asia",
+"capital": "Vilnius"
+},
+"LU": {
+"id": "LUX",
+"region": "Europe & Central Asia",
+"capital": "Luxembourg"
+},
+"LV": {
+"id": "LVA",
+"region": "Europe & Central Asia",
+"capital": "Riga"
+},
+"MO": {
+"id": "MAC",
+"region": "East Asia & Pacific",
+"capital": ""
+},
+"MF": {
+"id": "MAF",
+"region": "Latin America & Caribbean",
+"capital": "Marigot"
+},
+"MA": {
+"id": "MAR",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Rabat"
+},
+"MC": {
+"id": "MCO",
+"region": "Europe & Central Asia",
+"capital": "Monaco"
+},
+"MD": {
+"id": "MDA",
+"region": "Europe & Central Asia",
+"capital": "Chisinau"
+},
+"MG": {
+"id": "MDG",
+"region": "Sub-Saharan Africa",
+"capital": "Antananarivo"
+},
+"MV": {
+"id": "MDV",
+"region": "South Asia",
+"capital": "Male"
+},
+"MX": {
+"id": "MEX",
+"region": "Latin America & Caribbean",
+"capital": "Mexico City"
+},
+"MH": {
+"id": "MHL",
+"region": "East Asia & Pacific",
+"capital": "Majuro"
+},
+"MK": {
+"id": "MKD",
+"region": "Europe & Central Asia",
+"capital": "Skopje"
+},
+"ML": {
+"id": "MLI",
+"region": "Sub-Saharan Africa",
+"capital": "Bamako"
+},
+"MT": {
+"id": "MLT",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Valletta"
+},
+"MM": {
+"id": "MMR",
+"region": "East Asia & Pacific",
+"capital": "Naypyidaw"
+},
+"ME": {
+"id": "MNE",
+"region": "Europe & Central Asia",
+"capital": "Podgorica"
+},
+"MN": {
+"id": "MNG",
+"region": "East Asia & Pacific",
+"capital": "Ulaanbaatar"
+},
+"MP": {
+"id": "MNP",
+"region": "East Asia & Pacific",
+"capital": "Saipan"
+},
+"MZ": {
+"id": "MOZ",
+"region": "Sub-Saharan Africa",
+"capital": "Maputo"
+},
+"MR": {
+"id": "MRT",
+"region": "Sub-Saharan Africa",
+"capital": "Nouakchott"
+},
+"MU": {
+"id": "MUS",
+"region": "Sub-Saharan Africa",
+"capital": "Port Louis"
+},
+"MW": {
+"id": "MWI",
+"region": "Sub-Saharan Africa",
+"capital": "Lilongwe"
+},
+"MY": {
+"id": "MYS",
+"region": "East Asia & Pacific",
+"capital": "Kuala Lumpur"
+},
+"NA": {
+"id": "NAM",
+"region": "Sub-Saharan Africa",
+"capital": "Windhoek"
+},
+"NC": {
+"id": "NCL",
+"region": "East Asia & Pacific",
+"capital": "Noum'ea"
+},
+"NE": {
+"id": "NER",
+"region": "Sub-Saharan Africa",
+"capital": "Niamey"
+},
+"NG": {
+"id": "NGA",
+"region": "Sub-Saharan Africa",
+"capital": "Abuja"
+},
+"NI": {
+"id": "NIC",
+"region": "Latin America & Caribbean",
+"capital": "Managua"
+},
+"NL": {
+"id": "NLD",
+"region": "Europe & Central Asia",
+"capital": "Amsterdam"
+},
+"NO": {
+"id": "NOR",
+"region": "Europe & Central Asia",
+"capital": "Oslo"
+},
+"NP": {
+"id": "NPL",
+"region": "South Asia",
+"capital": "Kathmandu"
+},
+"NR": {
+"id": "NRU",
+"region": "East Asia & Pacific",
+"capital": "Yaren District"
+},
+"NZ": {
+"id": "NZL",
+"region": "East Asia & Pacific",
+"capital": "Wellington"
+},
+"OM": {
+"id": "OMN",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Muscat"
+},
+"PK": {
+"id": "PAK",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Islamabad"
+},
+"PA": {
+"id": "PAN",
+"region": "Latin America & Caribbean",
+"capital": "Panama City"
+},
+"PE": {
+"id": "PER",
+"region": "Latin America & Caribbean",
+"capital": "Lima"
+},
+"PH": {
+"id": "PHL",
+"region": "East Asia & Pacific",
+"capital": "Manila"
+},
+"PW": {
+"id": "PLW",
+"region": "East Asia & Pacific",
+"capital": "Koror"
+},
+"PG": {
+"id": "PNG",
+"region": "East Asia & Pacific",
+"capital": "Port Moresby"
+},
+"PL": {
+"id": "POL",
+"region": "Europe & Central Asia",
+"capital": "Warsaw"
+},
+"PR": {
+"id": "PRI",
+"region": "Latin America & Caribbean",
+"capital": "San Juan"
+},
+"KP": {
+"id": "PRK",
+"region": "East Asia & Pacific",
+"capital": "Pyongyang"
+},
+"PT": {
+"id": "PRT",
+"region": "Europe & Central Asia",
+"capital": "Lisbon"
+},
+"PY": {
+"id": "PRY",
+"region": "Latin America & Caribbean",
+"capital": "Asuncion"
+},
+"PS": {
+"id": "PSE",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": ""
+},
+"PF": {
+"id": "PYF",
+"region": "East Asia & Pacific",
+"capital": "Papeete"
+},
+"QA": {
+"id": "QAT",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Doha"
+},
+"RO": {
+"id": "ROU",
+"region": "Europe & Central Asia",
+"capital": "Bucharest"
+},
+"RU": {
+"id": "RUS",
+"region": "Europe & Central Asia",
+"capital": "Moscow"
+},
+"RW": {
+"id": "RWA",
+"region": "Sub-Saharan Africa",
+"capital": "Kigali"
+},
+"SA": {
+"id": "SAU",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Riyadh"
+},
+"SD": {
+"id": "SDN",
+"region": "Sub-Saharan Africa",
+"capital": "Khartoum"
+},
+"SN": {
+"id": "SEN",
+"region": "Sub-Saharan Africa",
+"capital": "Dakar"
+},
+"SG": {
+"id": "SGP",
+"region": "East Asia & Pacific",
+"capital": "Singapore"
+},
+"SB": {
+"id": "SLB",
+"region": "East Asia & Pacific",
+"capital": "Honiara"
+},
+"SL": {
+"id": "SLE",
+"region": "Sub-Saharan Africa",
+"capital": "Freetown"
+},
+"SV": {
+"id": "SLV",
+"region": "Latin America & Caribbean",
+"capital": "San Salvador"
+},
+"SM": {
+"id": "SMR",
+"region": "Europe & Central Asia",
+"capital": "San Marino"
+},
+"SO": {
+"id": "SOM",
+"region": "Sub-Saharan Africa",
+"capital": "Mogadishu"
+},
+"RS": {
+"id": "SRB",
+"region": "Europe & Central Asia",
+"capital": "Belgrade"
+},
+"SS": {
+"id": "SSD",
+"region": "Sub-Saharan Africa",
+"capital": "Juba"
+},
+"ST": {
+"id": "STP",
+"region": "Sub-Saharan Africa",
+"capital": "Sao Tome"
+},
+"SR": {
+"id": "SUR",
+"region": "Latin America & Caribbean",
+"capital": "Paramaribo"
+},
+"SK": {
+"id": "SVK",
+"region": "Europe & Central Asia",
+"capital": "Bratislava"
+},
+"SI": {
+"id": "SVN",
+"region": "Europe & Central Asia",
+"capital": "Ljubljana"
+},
+"SE": {
+"id": "SWE",
+"region": "Europe & Central Asia",
+"capital": "Stockholm"
+},
+"SZ": {
+"id": "SWZ",
+"region": "Sub-Saharan Africa",
+"capital": "Mbabane"
+},
+"SX": {
+"id": "SXM",
+"region": "Latin America & Caribbean",
+"capital": "Philipsburg"
+},
+"SC": {
+"id": "SYC",
+"region": "Sub-Saharan Africa",
+"capital": "Victoria"
+},
+"SY": {
+"id": "SYR",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Damascus"
+},
+"TC": {
+"id": "TCA",
+"region": "Latin America & Caribbean",
+"capital": "Grand Turk"
+},
+"TD": {
+"id": "TCD",
+"region": "Sub-Saharan Africa",
+"capital": "N'Djamena"
+},
+"TG": {
+"id": "TGO",
+"region": "Sub-Saharan Africa",
+"capital": "Lome"
+},
+"TH": {
+"id": "THA",
+"region": "East Asia & Pacific",
+"capital": "Bangkok"
+},
+"TJ": {
+"id": "TJK",
+"region": "Europe & Central Asia",
+"capital": "Dushanbe"
+},
+"TM": {
+"id": "TKM",
+"region": "Europe & Central Asia",
+"capital": "Ashgabat"
+},
+"TL": {
+"id": "TLS",
+"region": "East Asia & Pacific",
+"capital": "Dili"
+},
+"TO": {
+"id": "TON",
+"region": "East Asia & Pacific",
+"capital": "Nuku'alofa"
+},
+"TT": {
+"id": "TTO",
+"region": "Latin America & Caribbean",
+"capital": "Port-of-Spain"
+},
+"TN": {
+"id": "TUN",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Tunis"
+},
+"TR": {
+"id": "TUR",
+"region": "Europe & Central Asia",
+"capital": "Ankara"
+},
+"TV": {
+"id": "TUV",
+"region": "East Asia & Pacific",
+"capital": "Funafuti"
+},
+"TZ": {
+"id": "TZA",
+"region": "Sub-Saharan Africa",
+"capital": "Dodoma"
+},
+"UG": {
+"id": "UGA",
+"region": "Sub-Saharan Africa",
+"capital": "Kampala"
+},
+"UA": {
+"id": "UKR",
+"region": "Europe & Central Asia",
+"capital": "Kiev"
+},
+"UY": {
+"id": "URY",
+"region": "Latin America & Caribbean",
+"capital": "Montevideo"
+},
+"US": {
+"id": "USA",
+"region": "North America",
+"capital": "Washington D.C."
+},
+"UZ": {
+"id": "UZB",
+"region": "Europe & Central Asia",
+"capital": "Tashkent"
+},
+"VC": {
+"id": "VCT",
+"region": "Latin America & Caribbean",
+"capital": "Kingstown"
+},
+"VE": {
+"id": "VEN",
+"region": "Latin America & Caribbean",
+"capital": "Caracas"
+},
+"VG": {
+"id": "VGB",
+"region": "Latin America & Caribbean",
+"capital": "Road Town"
+},
+"VI": {
+"id": "VIR",
+"region": "Latin America & Caribbean",
+"capital": "Charlotte Amalie"
+},
+"VN": {
+"id": "VNM",
+"region": "East Asia & Pacific",
+"capital": "Hanoi"
+},
+"VU": {
+"id": "VUT",
+"region": "East Asia & Pacific",
+"capital": "Port-Vila"
+},
+"WS": {
+"id": "WSM",
+"region": "East Asia & Pacific",
+"capital": "Apia"
+},
+"XK": {
+"id": "XKX",
+"region": "Europe & Central Asia",
+"capital": "Pristina"
+},
+"YE": {
+"id": "YEM",
+"region": "Middle East, North Africa, Afghanistan & Pakistan",
+"capital": "Sana'a"
+},
+"ZA": {
+"id": "ZAF",
+"region": "Sub-Saharan Africa",
+"capital": "Pretoria"
+},
+"ZM": {
+"id": "ZMB",
+"region": "Sub-Saharan Africa",
+"capital": "Lusaka"
+},
+"ZW": {
+"id": "ZWE",
+"region": "Sub-Saharan Africa",
+"capital": "Harare"
+}
+}

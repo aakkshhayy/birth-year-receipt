@@ -1,0 +1,21 @@
+{
+ "country": "DE",
+ "why": "Large euro economy with a currency change many adults remember. Beer, cinema and fuel prices are published.",
+ "note": {"until": 1989, "en": "Deutsche Marks were West German money. East Germany had its own until 1990."},
+ "items": [
+  {"id": "mass", "name": {"en": "Litre of beer at Oktoberfest"}, "series": "de_mass", "tier": "official", "group": "retail"},
+  {"id": "cinema_dm", "name": {"en": "Cinema ticket"}, "series": "de_cinema_dm", "tier": "official", "group": "retail", "until": 2000},
+  {"id": "cinema", "name": {"en": "Cinema ticket"}, "series": "de_cinema", "tier": "official", "group": "retail", "since": 2001},
+  {"id": "petrol_press", "name": {"en": "Petrol, 1 litre"}, "series": "de_adac_super_dm", "tier": "press", "group": "retail", "note": {"en": "Super petrol then, Super E10 now."}, "until": 2001},
+  {"id": "petrol_press2", "name": {"en": "Petrol, 1 litre"}, "series": "de_adac_super", "tier": "press", "group": "retail", "note": {"en": "Super petrol then, Super E10 now."}, "since": 2002, "until": 2004},
+  {"id": "petrol", "name": {"en": "Petrol, 1 litre"}, "series": "eu_de_euro95", "tier": "official", "group": "retail"},
+  {"id": "diesel_press", "name": {"en": "Diesel, 1 litre"}, "series": "de_adac_diesel_dm", "tier": "press", "group": "retail", "until": 2001},
+  {"id": "diesel_press2", "name": {"en": "Diesel, 1 litre"}, "series": "de_adac_diesel", "tier": "press", "group": "retail", "since": 2002, "until": 2004},
+  {"id": "diesel", "name": {"en": "Diesel, 1 litre"}, "series": "eu_de_diesel", "tier": "official", "group": "retail"},
+  {"baseline": "bigmac"},
+  {"baseline": "bigmac_ez"},
+  {"baseline": "gold"},
+  {"baseline": "usd"},
+  {"baseline": "gdp"}
+ ]
+}

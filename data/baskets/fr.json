@@ -1,0 +1,24 @@
+{
+ "country": "FR",
+ "why": "Large X audience; INSEE publishes average shop prices, including the baguette.",
+ "note": {"until": 2001, "en": "Shop prices are published in euros and shown here in francs at the official 6.55957 francs to the euro."},
+ "items": [
+  {"id": "baguette", "name": {"en": "Baguette bread, 1 kg"}, "series": "fr_baguette_kg", "tier": "official", "group": "retail"},
+  {"id": "petrol", "name": {"en": "Unleaded petrol 98, 1 litre"}, "series": "fr_sp98", "tier": "official", "group": "retail"},
+  {"id": "demi", "name": {"en": "Glass of beer in a café, 25 cl"}, "series": "fr_demi", "tier": "official", "group": "retail"},
+  {"baseline": "bigmac"},
+  {"baseline": "bigmac_ez"},
+  {"id": "haircut", "name": {"en": "Women's cut and blow-dry"}, "series": "fr_hair_f", "tier": "official", "group": "retail"},
+  {"id": "oysters", "name": {"en": "Oysters, a dozen"}, "series": "fr_oysters", "tier": "official", "group": "retail"},
+  {"id": "diesel", "name": {"en": "Diesel, 1 litre"}, "series": "fr_gazole", "tier": "official", "group": "retail"},
+  {"id": "steak", "name": {"en": "Rib steak, 1 kg"}, "series": "fr_entrecote", "tier": "official", "group": "retail"},
+  {"id": "butane", "name": {"en": "Butane bottle, 13 kg"}, "series": "fr_butane", "tier": "official", "group": "retail"},
+  {"id": "tomatoes", "name": {"en": "Tomatoes, 1 kg"}, "series": "fr_tomatoes", "tier": "official", "group": "retail"},
+  {"id": "potatoes", "name": {"en": "Potatoes, 1 kg"}, "series": "fr_potatoes", "tier": "official", "group": "retail"},
+  {"id": "bananas", "name": {"en": "Bananas, 1 kg"}, "series": "fr_bananas", "tier": "official", "group": "retail"},
+  {"id": "rose", "name": {"en": "A rose"}, "series": "fr_rose", "tier": "official", "group": "retail"},
+  {"baseline": "gold"},
+  {"baseline": "usd"},
+  {"baseline": "gdp"}
+ ]
+}

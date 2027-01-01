@@ -1,0 +1,25 @@
+{
+ "country": "IN",
+ "why": "Large X audience; petrol, gold, silver, postage and Delhi market prices are officially published.",
+ "items": [
+  {"id": "petrol", "name": {"en": "Petrol, 1 litre (Delhi)"}, "series": "in_petrol_delhi", "tier": "official", "group": "retail"},
+  {"id": "petrol_press", "name": {"en": "Petrol, 1 litre (Delhi)"}, "series": "in_petrol_press", "tier": "press", "group": "retail", "until": 2001},
+  {"id": "rice", "name": {"en": "Rice, 1 kg (Delhi)"}, "tier": "official", "group": "retail", "wfp": "IND|Delhi|Rice|KG|INR"},
+  {"id": "wheat", "name": {"en": "Wheat, 1 kg (Delhi)"}, "tier": "official", "group": "retail", "wfp": "IND|Delhi|Wheat|KG|INR"},
+  {"id": "postcard", "name": {"en": "Postcard"}, "series": "in_postcard", "tier": "official", "group": "retail", "note": {"en": "Announced in Union Budget speeches. Years when the rate changed are left out."}},
+  {"id": "sugar", "name": {"en": "Sugar, 1 kg (Delhi)"}, "tier": "official", "group": "retail", "wfp": "IND|Delhi|Sugar|KG|INR"},
+  {"id": "oil", "name": {"en": "Mustard oil, 1 kg (Delhi)"}, "tier": "official", "group": "retail", "wfp": "IND|Delhi|Oil (mustard)|KG|INR"},
+  {"id": "burger", "name": {"en": "Maharaja Mac (chicken)"}, "tier": "official", "group": "retail", "note": {"en": "India does not sell the Big Mac. The Economist uses the Maharaja Mac."}, "bigmac": true},
+  {"id": "inland", "name": {"en": "Inland letter"}, "series": "in_inland", "tier": "official", "group": "retail", "note": {"en": "Announced in Union Budget speeches. Years when the rate changed are left out."}},
+  {"id": "letter", "name": {"en": "Letter by post"}, "series": "in_letter", "tier": "official", "group": "retail", "note": {"en": "Announced in Union Budget speeches. Years when the rate changed are left out."}},
+  {"id": "onions", "name": {"en": "Onions, 1 kg (Delhi)"}, "tier": "official", "group": "retail", "wfp": "IND|Delhi|Onions|KG|INR"},
+  {"id": "potatoes", "name": {"en": "Potatoes, 1 kg (Delhi)"}, "tier": "official", "group": "retail", "wfp": "IND|Delhi|Potatoes|KG|INR"},
+  {"id": "diesel", "name": {"en": "Diesel, 1 litre (Delhi)"}, "series": "in_diesel_delhi", "tier": "official", "group": "retail"},
+  {"id": "milk", "name": {"en": "Milk, 1 litre (Delhi)"}, "tier": "official", "group": "retail", "wfp": "IND|Delhi|Milk|L|INR"},
+  {"id": "gold10", "name": {"en": "Gold, 10 grams (Mumbai)"}, "series": "in_gold_10g", "tier": "official", "group": "ref", "note": {"en": "Average for the financial year, April to March."}},
+  {"baseline": "gold", "until": 1983},
+  {"id": "silver", "name": {"en": "Silver, 1 kg (Mumbai)"}, "series": "in_silver_kg", "tier": "official", "group": "ref", "note": {"en": "Average for the financial year, April to March."}},
+  {"baseline": "usd"},
+  {"baseline": "gdp"}
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "country": "PH",
+ "why": "Large X audience; the statistics authority publishes market prices back to 1990.",
+ "items": [
+  {"id": "rice", "name": {"en": "Rice, 1 kg"}, "series": "ph_rice", "tier": "official", "group": "retail"},
+  {"id": "egg", "name": {"en": "One egg"}, "series": "ph_egg", "tier": "official", "group": "retail"},
+  {"id": "chicken", "name": {"en": "Dressed chicken, 1 kg"}, "series": "ph_chicken", "tier": "official", "group": "retail"},
+  {"id": "galunggong", "name": {"en": "Galunggong, 1 kg"}, "series": "ph_galunggong", "tier": "official", "group": "retail"},
+  {"id": "bangus", "name": {"en": "Bangus, 1 kg"}, "series": "ph_bangus", "tier": "official", "group": "retail"},
+  {"id": "pork", "name": {"en": "Pork, 1 kg"}, "series": "ph_pork", "tier": "official", "group": "retail"},
+  {"baseline": "bigmac"},
+  {"baseline": "gold"},
+  {"baseline": "usd"},
+  {"baseline": "gdp"}
+ ]
+}

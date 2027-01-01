@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/raw/
+__pycache__/
+data/build.log
+*.zip
+checkpoint-2/
+CHECKPOINT-1.md
