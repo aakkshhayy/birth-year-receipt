@@ -69,7 +69,7 @@ function fail(btn?: HTMLElement, again?: () => void) {
   if (again) e.append(' ', Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: s.retry, onclick: () => { e.remove(); again(); } }));
   if (btn) btn.insertAdjacentElement('afterend', e); else document.querySelector('.bar')?.append(e);
 }
-function paintPage(v: View) { turn++; printing = false; clearTimeout(wait); const menu = document.activeElement?.id; document.onkeydown = null; document.body.innerHTML = receiptBody({ s, url: SITE }, v) + `<p class="sr" role="status">${esc(s.ready)}</p>`; document.title = receiptTitle(v, s); scrollTo(0, 0); const h = $('r-h'); h.tabIndex = -1; h.style.outline = '0'; (menu === 'cc' || menu === 'yy' ? $(menu) : h).focus({ preventScroll: true }); void receipt(v, async () => v); count('receipt'); }
+function paintPage(v: View) { turn++; printing = false; clearTimeout(wait); const menu = document.activeElement?.id; document.onkeydown = null; document.body.innerHTML = receiptBody({ s, url: SITE }, v) + `<p class="sr" role="status">${esc(s.ready)}</p>`; document.title = receiptTitle(v, s); scrollTo(0, 0); const h = $('r-h'); h.tabIndex = -1; h.style.outline = '0'; (menu === 'cc' || menu === 'yy' ? $(menu) : h).focus({ preventScroll: true }); void receipt(v, async () => v); count('receipt'); showTotal(); }
 
 /* ---------- the receipt screen ---------- */
 function options(sel: HTMLSelectElement, all: Short[], cc: string) { sel.innerHTML = all.map((c) => `<option value="${c.code}"${c.code === cc ? ' selected' : ''}>${flag(c.code)} ${esc(c.name)}</option>`).join(''); }
@@ -142,5 +142,11 @@ async function start() {
 /** Counts a visit in an empty frame, so the counter sees "/count/receipt" and never the country or year. */
 function count(what: string) { if (!('count' in document.body.dataset) && !counting) return; counting = true; const go = () => { const f = document.createElement('iframe'); f.referrerPolicy = 'no-referrer'; f.hidden = true; f.tabIndex = -1; f.title = 'visit counter'; f.src = `${BASE}/count/${what}`; document.body.append(f); }; document.readyState === 'complete' ? go() : addEventListener('load', go); }
 let counting = false;
+/** The visitor total: adds one the first time this browser comes, then only reads it. Sends no country, year, page address or ID. If the counter can't be reached, nothing is shown. */
+let total = 0; const showTotal = () => { const e = $('visits'); if (e && total) { e.textContent = fill(s.visits, { n: total.toLocaleString(LANG) }); e.hidden = false; } };
+async function tally() {
+  if (!__COUNTER__) return; let fresh = false; try { fresh = !navigator.webdriver && !localStorage.getItem('counted'); } catch { /* storage is off: read the total without adding, or every page would count */ }
+  try { const r = await fetch(__COUNTER__, { method: fresh ? 'POST' : 'GET', referrerPolicy: 'no-referrer', credentials: 'omit' }), t = r.ok && (await r.json()).total; if (!(t > 0)) return; total = t; showTotal(); if (fresh) localStorage.setItem('counted', '1'); } catch { /* not worth telling anyone */ }
+}
 addEventListener('popstate', () => { const at = parse(location.pathname); const me = ++turn; if (at?.year) void make(at.cc, at.year).then((v) => { if (me === turn) v ? paintPage(v) : location.reload(); }, () => location.reload()); else location.reload(); });
-count(document.querySelector('.show') ? 'receipt' : $('step1') ? 'home' : 'other'); void start();
+count(document.querySelector('.show') ? 'receipt' : $('step1') ? 'home' : 'other'); void start(); void tally();

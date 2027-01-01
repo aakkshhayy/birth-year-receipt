@@ -14,7 +14,7 @@ WB = 'https://api.worldbank.org/v2/country/all/indicator/{}?format=json&per_page
 ANP = 'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/shlp'
 INSEE = '000442423 000442615 000442627 000442764 000442765 000442780 000442781 000442795 000641376 000641381 000641388 000641394 000641464 000641467 000642138 000670987 000806958 010533881 010533883'
 FRED = 'APU0000702111 APU0000703112 APU0000704111 APU0000706111 APU0000708111 APU0000709112 APU0000710411 APU0000711211 APU0000712112 APU0000713111 APU0000715211 APU0000717311 APU0000720111 APU000072610 APU000074714'
-FILES = {**{f'worldbank/{i}.json': WB.format(i) for i in ('FP.CPI.TOTL', 'NY.GDP.PCAP.CN', 'NY.GDP.PCAP.CD', 'PA.NUS.FCRF')},
+FILES = {**{f'worldbank/{i}.json': WB.format(i) for i in ('FP.CPI.TOTL', 'NY.GDP.PCAP.CN', 'NY.GDP.PCAP.CD', 'PA.NUS.FCRF', 'NY.GDP.DEFL.ZS')},
  'worldbank/countries.json': 'https://api.worldbank.org/v2/country?format=json&per_page=400',
  'wfp/pkg.json': 'https://data.humdata.org/api/3/action/package_show?id=global-wfp-food-prices',  # the lists of files that wfp_food.py and ng_nbs_petrol.py work through
  'nbs/elibrary.html': 'https://nigerianstat.gov.ng/elibrary', 'nbs/microdata_157_rel.html': 'https://microdata.nigerianstat.gov.ng/index.php/catalog/157/related-materials',
@@ -30,7 +30,7 @@ FILES = {**{f'worldbank/{i}.json': WB.format(i) for i in ('FP.CPI.TOTL', 'NY.GDP
  'adac/kraftstoffpreise.html': 'https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/deutschland/kraftstoffpreisentwicklung/',
  'munich/oktoberfestbierpreis19852025.csv': 'https://opendata.muenchen.de/dataset/8d6c8251-7956-4f92-8c96-f79106aab828/resource/52fda541-c4dd-4eb6-8f2a-84ca24ffe775/download/oktoberfestbierpreis19852025.csv',
  'anp/mensal-brasil-2001-a-2012.xlsx': f'{ANP}/2001-2012/mensal-brasil-2001-a-2012.xlsx', 'anp/mensal-brasil-desde-jan2013.xlsx': f'{ANP}/mensal/mensal-brasil-desde-jan2013.xlsx',
- **{f'ipea/{f}.json': f"https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='{c}')" for f, c in (('salmin_s', 'MTE12_SALMIN12'), ('BM12_ERV12', 'BM12_ERV12'))},
+ **{f'ipea/{f}.json': f"https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='{c}')" for f, c in (('salmin_s', 'MTE12_SALMIN12'), ('BM12_ERV12', 'BM12_ERV12'), ('CBSP12', 'DIEESE12_CBSP12'), ('CEETRES12', 'ELETRO12_CEETRES12'))},
  'ppac/rsp_delhi_to_2017.html': 'https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-at-delhi-up-to-15-6-2017',
  'ppac/rsp_metro_since_2017.html': 'https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-in-metro-cities-since-16-6-2017',
  'rbi/table_23212.html': 'https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23212',  # the same table a year earlier

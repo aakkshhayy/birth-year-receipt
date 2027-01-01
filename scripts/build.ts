@@ -9,14 +9,15 @@ const cfg = J('site.config.json'), s: Strings = J(`src/i18n/${lang}.json`), sour
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].toUpperCase().split(',') : null;
 const url = (process.env.SITE_URL || cfg.url || '').replace(/\/$/, ''), token = process.env.CF_ANALYTICS_TOKEN || cfg.cloudflareAnalyticsToken, maxFiles = +(process.env.MAX_FILES || cfg.maxFiles);
 if (token && !/^[0-9a-f]{32}$/.test(token)) throw new Error('cloudflareAnalyticsToken should be the 32-letter token from the Cloudflare dashboard');
+const counter: string = process.env.VISITOR_COUNTER ?? cfg.visitorCounter ?? ''; if (counter && !/^https:\/\/[^/]+\/?$|^http:\/\/localhost:\d+\/?$/.test(counter)) throw new Error('visitorCounter should be the https address of the counter Worker, with no path');
 const base = basePath(url), host = url ? url.replace(/^https?:\/\/(www\.)?/, '') : s.site, checked = Object.values<any>(sources).map((x) => x.retrieved).sort().at(-1)!, thisYear = +checked.slice(0, 4);
 const index: IndexEntry[] = J('data/countries/index.json'), dataV = createHash('sha256').update(index.map((c) => readFileSync(`${root}/data/countries/${c.code.toLowerCase()}.json`)).join('')).digest('hex').slice(0, 8);
 
 rmSync(out, { recursive: true, force: true }); mkdirSync(`${out}/data`, { recursive: true }); mkdirSync(`${out}/og`);
-await build({ root, base: `${base}/`, configFile: false, logLevel: 'warn', publicDir: `${root}/public`, define: { __URL__: JSON.stringify(url), __HOST__: JSON.stringify(url ? host : ''), __CHECKED__: JSON.stringify(checked), __V__: JSON.stringify(dataV) },
+await build({ root, base: `${base}/`, configFile: false, logLevel: 'warn', publicDir: `${root}/public`, define: { __URL__: JSON.stringify(url), __HOST__: JSON.stringify(url ? host : ''), __CHECKED__: JSON.stringify(checked), __V__: JSON.stringify(dataV), __COUNTER__: JSON.stringify(counter) },
   build: { outDir: out, emptyOutDir: false, target: 'es2022', modulePreload: false, rolldownOptions: { input: { app: `${root}/src/client/app.ts` }, output: { entryFileNames: 'a/[name]-[hash].js', chunkFileNames: 'a/[name]-[hash].js' } } } });
 const js = `${base}/a/` + readdirSync(`${out}/a`).find((f) => f.startsWith('app-'))!, css = `<style>${transform({ filename: 'style.css', code: readFileSync(`${root}/src/style.css`), minify: true }).code.toString().replaceAll('url(/', `url(${base}/`)}</style>`;
-const site: Site = { url, lang, s, css, js, count: !!token, checked, index };
+const site: Site = { url, lang, s, css, js, count: !!token, total: !!counter, checked, index };
 
 const years: Record<string, number[]> = {}; let receipts = 0; const all: Country[] = [];
 for (const e of index) {
@@ -28,7 +29,7 @@ for (const e of index) {
 put('data/index.json', JSON.stringify(index)); put('index.html', homePage(site)); put('404.html', lostPage(site)); put('sources.html', sourcesPage(site, all, sources, receipts));
 const cover = new Resvg(svg(homePic(s, host, fill(s.homeLead, { n: index.length }).replace(/^.*?\. /, ''))), { font: { fontFiles: ['mono', 'mono-bold', 'sign'].map((f) => `${root}/fonts/${f}.ttf`), loadSystemFonts: false } }).render(); put('og/home.png', png(cover.pixels, cover.width, cover.height));
 if (token) { mkdirSync(`${out}/count`); for (const w of ['home', 'receipt', 'other']) put(`count/${w}.html`, `<!doctype html><meta name="robots" content="noindex"><title>${w}</title><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${token}","spa":false}'></script>`); }
-const csp = `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'`;
+const csp = `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'${counter ? ' ' + new URL(counter).origin : ''}; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'`;
 put('_headers', `/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ${csp}\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/data/*\n  Cache-Control: public, max-age=86400\n/og/*\n  Cache-Control: public, max-age=86400\n${token ? `/count/*\n  ! Content-Security-Policy\n  Content-Security-Policy: default-src 'none'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; frame-ancestors 'self'\n` : ''}`); // only the empty counter pages may run the analytics script
 put('robots.txt', `User-agent: *\nAllow: /\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}`);
 if (url) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/sources', ...index.flatMap((e) => years[e.code].map((y) => `/${e.code.toLowerCase()}/${y}`))].map((p) => `<url><loc>${url}${p}</loc></url>`).join('')}</urlset>`);

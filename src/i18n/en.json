@@ -24,6 +24,7 @@
   "item": "Item",
   "now": "Now",
   "times": "Change",
+  "lastKnown": "last known {date}",
   "pegged": "Official rate. A sharp devaluation followed.",
   "basket": "One of each ({n} everyday items)",
   "basketShort": "One of each",
@@ -90,6 +91,7 @@
       "h": "How to read a receipt",
       "p": [
         "“Then” is the average price for the birth year, in the money people used that year. “Now” is the newest figure the same source has published, with its date printed next to it. Some sources are slow, so “now” can be a few years old.",
+        "Some prices stopped being published years ago. Those lines say “last known” with the year, and compare your birth year with that last price. They are not in the total and not in the text you share.",
         "The multiple is “now” divided by “then”. If the country changed its currency in between, both are turned into today's money first, so 2× always means twice the price.",
         "“One of each” adds up the everyday items on that receipt. It is a fun total, not an official basket, and it can't be compared between countries."
       ]
@@ -110,10 +112,11 @@
       ]
     },
     {
-      "h": "Petrol and electricity",
+      "h": "Petrol, electricity and phone calls",
       "p": [
         "“Petrol, 1 litre (November)” comes from a survey of pump prices made every two or three years from 1991 to 2016. Each old price is for mid-November, in US dollars, turned back into local money at that month's official rate. Years without a survey have no petrol line.",
-        "“Electricity, 100 kWh” is the average price for an ordinary home, with all taxes."
+        "“Electricity, 100 kWh” is the average price for an ordinary home, with all taxes.",
+        "“Local phone call, 3 minutes” is a call from a home phone in the 1980s and 1990s. Most people don't pay by the minute now, so the line compares your birth year with the last known price, from around 2002. It only fills a receipt that has few other everyday items."
       ]
     },
     {
@@ -169,6 +172,8 @@
     }
   ],
   "countingOn": "We count visits with Cloudflare Web Analytics. It runs in an empty frame, so it can't see the country or year.",
+  "totalOn": "We show a total number of visitors. On your first visit your browser asks our counter to add one. It sends no country, year, page address or ID. A one-word note saved in your browser stops us counting you twice. It is not a cookie.",
+  "visits": "{n} visitors so far",
   "countingOff": "We don't run any visit counter.",
   "pressNone": "There are none on the site right now.",
   "pressSome": "On the site now: {list}.",

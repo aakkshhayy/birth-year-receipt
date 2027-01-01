@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]; RAW = ROOT / 'data/raw'; REFRESH = '
 WB = 'https://api.worldbank.org/v2/sources/{}/country/all/series/{}/{}?format=json&per_page=20000'; FAO = 'https://bulks-faostat.fao.org/production/'; ES = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/'; FPMA = 'https://fpma.fao.org/giews/v4/global/price_module/api/v1/'
 SURVEYS = (1991, 1992, 1995, 1998, *range(2000, 2017, 2))  # years of the pump price survey
 FILES = {'faostat/prices.zip': FAO + 'Prices_E_All_Data_(Normalized).zip', 'faostat/archive.zip': FAO + 'PricesArchive_E_All_Data_(Normalized).zip',
+ **{f'phone/{v}.json': WB.format(57, 'IT.MLT.CLCL.CD', f'time/all/version/{v}') for v in ('200404', '200504')},  # local phone calls, in the last two editions that held them
  'giz/petrol.json': WB.format(57, 'EP.PMP.SGAS.CD', 'version/201904/time/all'),  # the last edition that still held it
  'gfpd/fuel.xlsx': 'https://datacatalogfiles.worldbank.org/ddh-published/0066829/DR0095290/Global_Fuel_Prices_Database.xlsx',
  **{f'giz/fx_{t}.json': WB.format(15, 'DPANUSLCU', f'time/{t}') for y in SURVEYS for t in (f'{y}M11', str(y))},

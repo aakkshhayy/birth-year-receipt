@@ -10,10 +10,10 @@ from babel.numbers import get_territory_currencies, get_currency_precision, get_
 ROOT = Path(__file__).resolve().parents[1]; S = ROOT / 'data/series'; CFG = ROOT / 'data/config'; OUT = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else ROOT / 'data/countries'
 J = lambda p: json.loads(Path(p).read_text())
 C, BASE, ERAS, SOURCES = J(CFG / 'countries.json'), J(CFG / 'baseline.json'), J(CFG / 'eras.json'), J(CFG / 'sources.json')
-CPI, GDP, GDPUSD, FX, BIG, WFP = (J(S / f'_{n}.json') for n in ('wb_cpi', 'wb_gdppc', 'wb_gdppc_usd', 'wb_fx', 'bigmac', 'wfp'))
+CPI, GDP, GDPUSD, FX, BIG, WFP, DEFL = (J(S / f'_{n}.json') for n in ('wb_cpi', 'wb_gdppc', 'wb_gdppc_usd', 'wb_fx', 'bigmac', 'wfp', 'wb_defl'))
 APPROVED = set(J(CFG / 'press_approved.json')['approved']); PRESS_ALL = '--press-all' in sys.argv
 WB = J(S / '_wb_countries.json')
-FAO, PUMP, POWER, FPMA, FARM = J(S / '_fao.json'), J(S / '_pump.json'), J(S / '_electricity.json'), J(S / '_fpma.json'), J(CFG / 'farm.json')['items']
+FAO, PUMP, POWER, FPMA, FARM = J(S / '_fao.json'), J(S / '_pump.json'), J(S / '_electricity.json'), J(S / '_fpma.json'), J(CFG / 'farm.json')['items']; PHONE = J(S / '_phone.json'); GAP = 5  # a last known price is only shown to people born at least this many years before it
 YEAR = int(max(v['retrieved'] for v in SOURCES.values())[:4])  # birth years end the year before this
 EN = Locale('en'); OLDEST = 1925; LOG = []; MIN_LINES = 3
 sig = lambda v, n=6: float(f'{v:.{n}g}')
@@ -73,14 +73,25 @@ class Country:
     def convert(s, v, ccy, y):
         """a source number written in currency ccy -> the currency in use in the country on 1 July of year y"""
         e = s.era(y); used = e['code'] if e else s.cur
-        if ccy == used: return nice(v)
+        if ccy in (used, 'THEN'): return nice(v)  # THEN: the source wrote each year in that year's own money
         have = 1 if ccy == s.cur else next((x['per'] for x in s.eras if x['code'] == ccy), None)
         if have is None: raise SystemExit(f'{s.cc} {y}: cannot convert {ccy}')
         return nice(v / have * (e['per'] if e else 1))
-    def prices(s, y): return CPI.get(s.iso3, {}).get(str(y))
+    def prices(s, y):
+        """the general price level, only ever used to check other prices: consumer prices, and before those begin the price level of the whole economy, joined where the two meet"""
+        c, d, y = CPI.get(s.iso3, {}), DEFL.get(s.iso3, {}), str(y)
+        if y in c: return c[y]
+        m = min((k for k in c if d.get(k)), default=None)
+        return d[y] * c[m] / d[m] if m and y < m and d.get(y) else d.get(y) if not c else None
     def money_of(s, y):
         """the currencies a figure for year y could be written in: that year's, or any later one if the source has since restated it"""
         return [e['code'] for e, end in zip(s.eras, s.eraEnd) if y <= end] + [s.cur]
+    def worthless(s, y):
+        """has general inflation since year y been more than twentyfold? Then a last known price from y says nothing to anyone today"""
+        for d in (CPI, DEFL):
+            c = d.get(s.iso3, {})
+            if str(y) in c and max(c) > str(int(y) + 3): return c[max(c)] / c[str(y)] > 20
+        return False
     def today(s, v, code): return v / next((e['per'] for e in s.eras if e['code'] == code), 1) if code != s.cur else v
     def steady(s, y, now):
         """Walk back from the newest year and leave out every price that is more than 2.5 times off the next one after allowing for general inflation: a mistyped year, or a change of unit or product"""
@@ -101,7 +112,7 @@ class Country:
             raw = FAO.get(s.cc, {}).get(it['code'])
             if not raw: continue
             L = max(raw); y = {}
-            if L < str(YEAR - 5): continue
+            old = L < str(YEAR - 5)  # FAO stopped getting this price: shown as the last known one, only to people born well before it
             e = s.era(int(L)); new = e['code'] if e else s.cur  # the money FAO's newest figure, and its converted column, are in
             now = s.today(raw[L].get('l') or raw[L]['s'], new); cl = s.prices(L) or s.prices(int(L) - 1)
             for k, o in raw.items():
@@ -122,15 +133,16 @@ class Country:
                 elif not code: continue
                 y[k] = s.today(v, code)
             y = s.steady(y, now); per = it.get('kg', 1) / 1000
+            if old: y = {k: v for k, v in y.items() if int(k) <= int(L) - GAP}
             if len([k for k in y if int(k) < YEAR - 1]) < 8 or min(y) > '2012': continue
-            out.append({'id': 'farm_' + it['id'], 'name': it['name'], 'src': 'fao', 'tier': 'official', 'group': 'farm', 'y': {k: s.then(v * per, int(k)) for k, v in y.items()}, 'now': [nice(now * per), L]})
+            out.append({'id': 'farm_' + it['id'], 'name': it['name'], 'src': 'fao', 'tier': 'official', 'group': 'farm', **({'old': True} if old else {}), 'y': {k: s.then(v * per, int(k)) for k, v in y.items()}, 'now': [nice(now * per), L]})
         out.sort(key=lambda i: -sum(1960 <= int(k) <= 2010 for k in i['y']) - next(f.get('plus', 0) for f in FARM if 'farm_' + f['id'] == i['id']))
-        keep = {i['id'] for i in out[:9]}; order = ['farm_' + f['id'] for f in FARM]
-        return sorted((i for i in out if i['id'] in keep), key=lambda i: order.index(i['id']))
+        new, gone = ([i for i in out if bool(i.get('old')) == o] for o in (False, True)); order = ['farm_' + f['id'] for f in FARM]
+        return [i for part in (new[:9], gone[:9]) for i in sorted(part, key=lambda i: order.index(i['id']))]  # prices that are still collected come first
     def pump(s):
         """Petrol from the GIZ survey: one November price in dollars, turned into local money at that November's official rate"""
         p = PUMP.get(s.iso3)
-        if not p or not p['now']: return []
+        if not p: return []
         n = p['now']; y = {}
         for k, usd in p['petrol'].items():
             a, r = s.fx(int(k)), p['nov'].get(k); near = s.fx(int(k) + 1)
@@ -141,9 +153,21 @@ class Country:
                 if s.cc not in C['dollarUsers'] and not (near and 1 / 1.15 < near / a < 1.15): continue  # the rate was moving and we do not know where it stood in November
                 r = 1
             y[k] = s.then(usd * a * r, int(k))
+        if not n or n['c'] == 'EUR' and s.cur != 'EUR':  # nobody publishes a pump price now: the survey's own last one
+            L = max(y, default=''); old = {k: v for k, v in y.items() if int(k) <= int(L) - GAP} if L >= '2010' else {}
+            return [dict({'id': 'petrol_nov', **BASE['petrol_nov']}, old=True, y=old, now=[nice(y[L] / s.per(int(L))), L])] if old else []
         v = n['v'] * (s.fx(YEAR - 2) or s.fx(YEAR - 3) or 1 if n['c'] == 'USD' and s.cc not in C['dollarUsers'] else 1)
-        if n['c'] == 'EUR' and s.cur != 'EUR' or len(y) < 2: return []
+        if len(y) < 2: return []
         return [dict({'id': 'petrol_nov', **BASE['petrol_nov']}, y=y, now=[nice(v), n['d']])]
+    def phone(s):
+        """A three-minute local call, turned back into local money at the official rate the countries used to report it in dollars. Nobody has collected it since, so the last one is the last known price."""
+        y = {k: round(v * s.fx(int(k)), 3 - int(f'{v * s.fx(int(k)):e}'.split('e')[1]) - 1) for k, v in PHONE.get(s.iso3, {}).items() if int(k) >= s.start and s.fx(int(k))}; L = max(y, default=''); last = L
+        for k in sorted(y, reverse=True)[1:]:  # a charge that suddenly moves more than threefold beyond inflation was probably written in another unit: everything before it goes
+            a, b = s.prices(k), s.prices(last); move = y[last] / y[k] / (b / a if a and b else 1)
+            if not 1 / 3 < move < 3: y = {q: v for q, v in y.items() if q >= last}; break
+            last = k
+        old = {k: s.then(v, int(k)) for k, v in y.items() if int(k) <= int(L) - GAP} if L >= '1996' else {}
+        return [dict({'id': 'phone', **BASE['phone']}, old=True, y=old, now=[nice(y[L]), L])] if old else []
     def power(s):
         """Household electricity from Eurostat; the early years are published in ECU and turned back at the ECU rate of that year"""
         p = POWER['prices'].get(s.cc)
@@ -191,6 +215,7 @@ class Country:
         elif key == 'bigmac': return s.bigmac(it)
         elif key == 'power': return s.power()
         elif key == 'petrol_nov': return s.pump()
+        elif key == 'phone': return s.phone()
         elif key == 'bigmac_ez':
             b = BIG['EUZ']; own = BIG.get(s.iso3, {}).get('values', {})
             y = {k: nice(o['v']) for k, o in b['values'].items() if int(k) >= max(2002, C['euroFrom'][s.cc]) and k not in own}
@@ -293,8 +318,8 @@ class Country:
             if i['id'] in ('usd', 'gold') and bad and (w := [y for y in bad if str(y) in i['y']]): i['peg'] = w
         if bad: LOG.append(f'{s.cc}: sharp devaluation followed {bad}')
     def build(s):
-        raw = s.basket['items'] if s.basket else [{'baseline': b} for b in ('bigmac', 'bigmac_ez', 'petrol_eu', 'petrol_nov', 'diesel_eu', 'power', '_wfp', '_farm', 'gold', 'gbp' if s.cc in C['dollarUsers'] else 'usd', 'gdp')]
-        if s.basket: n = next((i for i, it in enumerate(raw) if it.get('group') == 'ref' or it.get('baseline') in ('gold', 'usd', 'gbp', 'gdp')), len(raw)); raw = raw[:n] + [{'baseline': '_farm'}] + raw[n:]  # only shows in years with few shop prices
+        raw = s.basket['items'] if s.basket else [{'baseline': b} for b in ('bigmac', 'bigmac_ez', 'petrol_eu', 'petrol_nov', 'diesel_eu', 'power', '_wfp', '_farm', 'phone', 'gold', 'gbp' if s.cc in C['dollarUsers'] else 'usd', 'gdp')]
+        if s.basket: n = next((i for i, it in enumerate(raw) if it.get('group') == 'ref' or it.get('baseline') in ('gold', 'usd', 'gbp', 'gdp')), len(raw)); raw = raw[:n] + [{'baseline': '_farm'}, {'baseline': 'phone'}] + raw[n:]  # only shows in years with few shop prices
         items = []
         for it in raw:
             k = it.get('baseline')
@@ -305,9 +330,9 @@ class Country:
         for i in items: i['y'] = {k: v for k, v in sorted(i['y'].items()) if max(s.start, OLDEST) <= int(k) < int(i['now'][1][:4]) and v > 0}
         for i in items:  # the same thing never twice in one year: a shop price beats a farm price, and a yearly petrol average beats the November survey
             twin = i['id'][5:] if i['group'] == 'farm' else 'petrol' if i['id'] == 'petrol_nov' else None
-            if twin: i['y'] = {k: v for k, v in i['y'].items() if not any(j is not i and j['group'] == 'retail' and (twin in j['id'].split('_') or j['name']['en'].lower().startswith(twin)) and k in j['y'] for j in items)}
-        items = [i for i in items if i['y']]; s.flag(items)
-        count = {y: sum(str(y) in i['y'] for i in items) for y in range(OLDEST, YEAR)}; years = [y for y, n in count.items() if n >= MIN_LINES]
+            if twin: i['y'] = {k: v for k, v in i['y'].items() if not any(j is not i and j['group'] == 'retail' and not j.get('old') and (twin in j['id'].split('_') or j['name']['en'].lower().startswith(twin)) and k in j['y'] for j in items)}
+        items = sorted((i for i in items if i['y'] and not (i.get('old') and s.worthless(i['now'][1]))), key=lambda i: 3 if i['group'] == 'ref' else 2 if i.get('old') and i['group'] == 'farm' else 1 if i.get('old') else 0); s.flag(items)  # what can still be bought and checked comes first
+        on = {y: [i for i in items if str(y) in i['y']] for y in range(OLDEST, YEAR)}; years = [y for y, l in on.items() if len(l) >= MIN_LINES and any(not i.get('old') and i['id'] != 'gdp' for i in l)]
         if not years: LOG.append(f'{s.cc}: never reaches {MIN_LINES} lines, no receipt'); return None
         loc = Locale.parse(f'und_{s.cc}'); lang = loc.language
         if s.cc in ('IN', 'PK', 'PH', 'NG', 'SG', 'KE', 'GH', 'ZA', 'UG', 'TZ', 'BD', 'LK', 'NP', 'MM', 'KH', 'BT', 'ET', 'MV', 'RW', 'ZM', 'MW') or str(loc.script or '') == 'Arab' or lang in ('ar', 'fa', 'he', 'ur', 'ps', 'ckb', 'dv', 'my', 'dz', 'ne', 'bn', 'mr'): lang = 'en'

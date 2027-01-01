@@ -1,0 +1,10 @@
+{
+  // npx wrangler deploy   (from this folder), then put the address it prints in site.config.json as "visitorCounter"
+  "name": "birth-year-receipt-counter",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": false },
+  "vars": { "SITE": "https://aakkshhayy.github.io" },
+  "durable_objects": { "bindings": [{ "name": "TOTAL", "class_name": "Total" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Total"] }]
+}

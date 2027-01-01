@@ -38,7 +38,7 @@ def monthly(id, src, ccy, m, min_months=10, **extra):
 
 # ---------- global ----------
 def worldbank():
-    for ind, name in (('FP.CPI.TOTL', 'cpi'), ('NY.GDP.PCAP.CN', 'gdppc'), ('PA.NUS.FCRF', 'fx'), ('NY.GDP.PCAP.CD', 'gdppc_usd')):
+    for ind, name in (('FP.CPI.TOTL', 'cpi'), ('NY.GDP.PCAP.CN', 'gdppc'), ('PA.NUS.FCRF', 'fx'), ('NY.GDP.PCAP.CD', 'gdppc_usd'), ('NY.GDP.DEFL.ZS', 'defl')):
         d = defaultdict(dict)
         for r in json.loads((RAW / f'worldbank/{ind}.json').read_text())[1]:
             if r['value'] is not None and r['countryiso3code']: d[r['countryiso3code']][r['date']] = r['value']
@@ -263,6 +263,12 @@ def brazil():
         d = r['VALDATA'][:7]
         if r['VALVALOR'] is not None and d <= TODAY[:7]: m[d] = r['VALVALOR']
     k = max(m); save('br_minwage', 'ipea', 'BRL', 'minimum monthly wage in force in July', {y: m[f'{y}-07'] for y in range(1941, YEAR + 1) if f'{y}-07' in m}, {'v': m[k], 'd': k})
+    f = {r['VALDATA'][:7]: r['VALVALOR'] for r in json.loads((RAW / 'ipea/CBSP12.json').read_text())['value'] if r['VALVALOR'] and r['VALDATA'][:7] <= TODAY[:7]}; k = max(f)  # July, like the wage: a yearly average would mix currencies
+    save('br_food', 'dieese', 'THEN', 'cost in July, in the money of that July', {y: f[f'{y}-07'] for y in range(1959, YEAR + 1) if f'{y}-07' in f}, {'v': f[k], 'd': k})
+    p = defaultdict(list); l = {}
+    for r in json.loads((RAW / 'ipea/CEETRES12.json').read_text())['value']:
+        if r['VALVALOR'] and '1995' <= r['VALDATA'][:7] <= TODAY[:7]: p[r['VALDATA'][:4]].append(r['VALVALOR'] / 10); l[r['VALDATA'][:7]] = r['VALVALOR'] / 10
+    save('br_power', 'ipea_power', 'BRL', 'average of the monthly averages, per 100 kWh', {y: sum(v) / len(v) for y, v in p.items() if len(v) == 12}, {'v': l[max(l)], 'd': max(l)})
     # the World Bank's rate for Brazil before 1990 is 19% off its own GDP figures, so Brazil uses the central bank rate republished by Ipeadata
     fx = defaultdict(list)
     for r in json.loads((RAW / 'ipea/BM12_ERV12.json').read_text())['value']:
@@ -350,11 +356,13 @@ def faostat():
     """What farmers were paid, in the money each country reported. Official figures only (flag A), no FAO estimates."""
     from babel.core import get_global
     keep = {i['code'] for i in json.loads((RAW.parent / 'config/farm.json').read_text())['items']}; iso = get_global('territory_aliases'); out = defaultdict(lambda: defaultdict(dict))
+    joint = {'058': ['BE', 'LU'], '230': ['ET'], '891': ['RS']}  # areas FAO reported together until the 1990s or 2005; the old China figures are left out, they do not fit the later ones
     for z, n in (('archive', 'PricesArchive_E_All_Data_(Normalized).csv'), ('prices', 'Prices_E_All_Data_(Normalized).csv')):
         for r in csv.DictReader(io.TextIOWrapper(zipfile.ZipFile(RAW / f'faostat/{z}.zip').open(n), encoding='utf-8-sig', errors='replace')):
-            unit = {'Producer Price (LCU/tonne)': 'l', 'Producer Price (SLC/tonne)': 's'}.get(r['Element']); cc = iso.get(r['Area Code (M49)'].strip("'"))
-            if unit and r['Item Code'] in keep and cc and len(cc) == 1 and r['Flag'] == 'A' and r.get('Months', 'Annual value') == 'Annual value' and float(r['Value']) > 0: out[cc[0]][r['Item Code']].setdefault(r['Year'], {})[unit] = float(r['Value'])
-    (OUT / '_fao.json').write_text(json.dumps({c: {i: y for i, y in v.items() if len(y) >= 10 and max(y) >= str(YEAR - 5)} for c, v in out.items()})); print('fao', len(out))
+            unit = {'Producer Price (LCU/tonne)': 'l', 'Producer Price (SLC/tonne)': 's'}.get(r['Element']); m49 = r['Area Code (M49)'].strip("'"); cc = joint.get(m49) or iso.get(m49)
+            if unit and r['Item Code'] in keep and cc and (len(cc) == 1 or m49 in joint) and r['Flag'] == 'A' and r.get('Months', 'Annual value') == 'Annual value' and float(r['Value']) > 0:
+                for c in cc: out[c][r['Item Code']].setdefault(r['Year'], {})[unit] = float(r['Value'])
+    (OUT / '_fao.json').write_text(json.dumps({c: {i: y for i, y in v.items() if len(y) >= 10 and max(y) >= '2005'} for c, v in out.items()})); print('fao', len(out))
 def pump():
     """Petrol: the GIZ survey (one November price per survey year, in US$) up to 2016, and the World Bank's monthly pump prices for what it costs now.
     Both cover November 2016. A country is kept only when they agree on that month, so a wrong unit, grade or exchange rate cannot slip through."""
@@ -400,6 +408,17 @@ def pump():
             if abs(off) <= allow and (best is None or (abs(off) > .1, not shown, abs(off)) < (abs(best['off']) > .1, not best['shown'], abs(best['off']))): best = {'v': round(m[last], 5), 'd': last, 'c': ccy, 'label': label, 'off': round(off, 3), 'month': month, 'shown': shown}
         g['now'] = best
     (OUT / '_pump.json').write_text(json.dumps({c: v for c, v in out.items() if v['petrol']})); print('pump', len(out), 'with a price now', sum(bool(v['now']) for v in out.values()))
+def phone():
+    """A three-minute local call, as countries reported it to the International Telecommunication Union: in US$, turned into dollars at each year's official rate.
+    Turning it back gives the round local charge again (0.80 rupees, 10 yen), which is how we know the step is safe. 2003 does not do that, so the series stops at 2002."""
+    def rows(v):
+        d = defaultdict(dict)
+        for r in json.loads((RAW / f'phone/{v}.json').read_text())['source']['data']:
+            k = {x['concept']: x['id'] for x in r['variable']}
+            if r['value'] and r['value'] >= .002 and k['Time'] <= 'YR2002': d[k['Country']][k['Time'][2:]] = r['value']
+        return d
+    a, b = rows('200404'), rows('200504'); out = {c: {y: v for y, v in m.items() if abs(a.get(c, {}).get(y, v) / v - 1) < .02} for c, m in b.items()}
+    (OUT / '_phone.json').write_text(json.dumps({c: m for c, m in out.items() if len(m) >= 3})); print('phone', len(out))
 def electricity():
     """Household electricity, all taxes included, per kWh. Until 2006 the 3,500 kWh customer, published in ECU or euros; then the 2,500-5,000 kWh band in the country's own money."""
     half = defaultdict(lambda: defaultdict(dict)); fix = {'EL': 'GR', 'UK': 'GB'}
@@ -432,7 +451,7 @@ def fpma():
 if __name__ == '__main__':
     saved = dt.date.fromtimestamp((RAW / 'worldbank/FP.CPI.TOTL.json').stat().st_mtime)
     if saved.year > YEAR: raise SystemExit(f'data/raw was downloaded on {saved}, but the newest "retrieved" date in data/config/sources.json is {TODAY}. Set the new dates first, or the newest birth year will be missing.')
-    for fn in (worldbank, pinksheet, bigmac, wfp, ec_oil, usa, uk, india, japan, germany, france, canada, brazil, philippines, pakistan, nigeria, faostat, pump, electricity, fpma):
+    for fn in (worldbank, pinksheet, bigmac, wfp, ec_oil, usa, uk, india, japan, germany, france, canada, brazil, philippines, pakistan, nigeria, faostat, pump, phone, electricity, fpma):
         print('--', fn.__name__); fn()
     print(COUNT[0], 'series written')
     if EMPTY: raise SystemExit(f'No prices found for: {", ".join(EMPTY)}. The source has probably changed its layout. The old files are still in {OUT}, so fix this before building.')

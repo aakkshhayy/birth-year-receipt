@@ -221,20 +221,40 @@
   "url": "http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=1739471028",
   "retrieved": "2026-12-31",
   "tier": "official",
-  "licence": "Free to use with citation",
+  "licence": "Government publication, credited",
   "termsRead": false,
   "about": "The legal minimum monthly wage in July of each year.",
-  "check": "Terms page not read."
+  "check": "Ipea's other sites allow copying with credit. We found no separate terms for this database."
  },
  "ipea_fx": {
   "name": "Ipeadata / Central Bank of Brazil, commercial exchange rate",
   "url": "http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=38590",
   "retrieved": "2026-12-31",
   "tier": "official",
-  "licence": "Free to use with citation",
+  "licence": "Government publication, credited",
   "termsRead": false,
   "about": "Used instead of the World Bank rate for Brazil, which does not match its own GDP figures before 1990.",
-  "check": "Terms page not read."
+  "check": "Ipea's other sites allow copying with credit. We found no separate terms for this database."
+ },
+ "dieese": {
+  "name": "DIEESE, cost of the basic food basket in São Paulo, through Ipeadata",
+  "url": "http://www.ipeadata.gov.br/Default.aspx",
+  "about": "Thirteen basic foods for one adult for a month, priced in São Paulo shops by DIEESE, the research institute of Brazil's trade unions. We show the July price.",
+  "retrieved": "2027-01-01",
+  "tier": "official",
+  "licence": "Published in a public government database, credited",
+  "termsRead": false,
+  "check": "We found no reuse terms from DIEESE. The figures are in Ipeadata, the Brazilian government's public database."
+ },
+ "ipea_power": {
+  "name": "Ipeadata / Eletrobrás and ANEEL, average household electricity tariff",
+  "url": "http://www.ipeadata.gov.br/Default.aspx",
+  "about": "What power companies earned from households divided by what households used. Taxes are not included, so bills were higher.",
+  "retrieved": "2027-01-01",
+  "tier": "official",
+  "licence": "Government publication, credited",
+  "termsRead": false,
+  "check": "Ipea's other sites allow copying with credit. We found no separate terms for this database."
  },
  "psa": {
   "name": "Philippine Statistics Authority, OpenSTAT retail prices",
@@ -294,7 +314,8 @@
   "licence": "CC BY 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
   "termsRead": false,
-  "about": "What farmers were paid for a kilo, averaged over the year and reported by each government. Shops charged more. Years before 1991 come from FAO's price archive. We leave out FAO's own estimates."
+  "about": "What farmers were paid for a kilo, averaged over the year and reported by each government. Shops charged more. Years before 1991 come from FAO's price archive. We leave out FAO's own estimates. Prices per tonne are turned into prices per kilo.",
+  "check": "FAO's database terms say CC BY 4.0 unless a dataset says otherwise; known from search results, the page itself was not opened."
  },
  "eurostat": {
   "name": "Eurostat, Electricity prices for households (nrg_pc_204)",
@@ -302,9 +323,10 @@
   "retrieved": "2027-01-01",
   "tier": "official",
   "licence": "CC BY 4.0 (Commission reuse policy)",
-  "licenceUrl": "https://commission.europa.eu/legal-notice_en",
-  "termsRead": false,
-  "about": "Average price with all taxes for a home of ordinary size. Up to 2006 that means 3,500 kWh a year, from 2007 it means 2,500 to 5,000 kWh. Early years were published in ECU and are turned back at that year's rate."
+  "licenceUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+  "termsRead": true,
+  "about": "Average price with all taxes for a home of ordinary size. Up to 2006 that means 3,500 kWh a year, from 2007 it means 2,500 to 5,000 kWh. Early years were published in ECU and are turned back at that year's rate. We did that conversion, and the one to 100 kWh. Eurostat is not responsible for it.",
+  "check": "Terms read: free to reuse with credit, and changes must be stated."
  },
  "fpma": {
   "name": "FAO, Food Price Monitoring and Analysis",
@@ -314,7 +336,8 @@
   "licence": "CC BY 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
   "termsRead": false,
-  "about": "Shop prices collected by national statistics offices and passed on by the FAO. The town is printed on the line unless it is a national average."
+  "about": "Shop prices collected by national statistics offices and passed on by the FAO. The town is printed on the line unless it is a national average.",
+  "check": "Covered by FAO's general database terms (CC BY 4.0) as far as we can tell. The tool shows no separate licence."
  },
  "pump": {
   "name": "World Bank: GIZ fuel price survey (1991-2016) and Global Fuel Prices Database (today)",
@@ -324,6 +347,18 @@
   "licence": "CC BY 4.0 (survey), Open Database License (database)",
   "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
   "termsRead": false,
-  "about": "The old price is what one litre cost in the middle of November, surveyed every two or three years. It was published in dollars and is turned back at that month's official rate. Today's price is the newest month in the database. We only use a country when the two sources agree where they meet, around 2016."
+  "about": "The old price is what one litre cost in the middle of November, surveyed every two or three years. It was published in dollars and is turned back at that month's official rate. Today's price is the newest month in the database. We only use a country when the two sources agree where they meet, around 2016. Contains information from the Global Fuel Prices Database, which is made available under the Open Database License (ODbL).",
+  "check": "Licences read on the World Bank's data pages. The Open Database License asks for the notice shown with the source."
+ },
+ "itu": {
+  "name": "International Telecommunication Union, cost of a local call, through the World Bank's WDI Archives (IT.MLT.CLCL.CD)",
+  "url": "https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators",
+  "retrieved": "2027-01-01",
+  "tier": "official",
+  "licence": "CC BY 4.0, with credit to the ITU",
+  "licenceUrl": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+  "termsRead": true,
+  "about": "What a three-minute call to a number in the same area cost from a home phone, mostly 1990 to 2002. Countries reported it to the ITU in dollars, and we turn it back at the same official rate. Nobody publishes it any more, so the line shows the last known price. Places where local calls were free have no line.",
+  "check": "Licence of the archive read on the World Bank's pages. They ask for credit to the ITU."
  }
 }

@@ -24,12 +24,12 @@ class Pen {
   /** one receipt line; returns the y below it */
   row(r: Row, x: number, y: number, w: number, z: number, o: { date?: boolean; mark?: boolean } = {}): number {
     const u = z * 0.6, m = /^(\S+) (\w+×)$/.exec(r.times), tz = m ? z * 1.15 : z * 1.45, tw = m ? Math.max(signW(m[1], tz), signW(m[2], z * 0.72)) : signW(r.times, tz);
-    const names = wrap(r.peg ? r.name + ' †' : r.name, Math.floor((w - tw - u * 2) / u)), top = y, py = y + z * (names.length * 1.18 + 1.12), next = py + z * 0.86;
+    const names = wrap(r.peg ? r.name + ' †' : r.old ? `${r.name}, ${r.date}` : r.name, Math.floor((w - tw - u * 2) / u)), top = y, py = y + z * (names.length * 1.18 + 1.12), next = py + z * 0.86;
     if (o.mark !== false && r.top) this.r(x - z * 0.4, top - z * 0.12, w + z * 0.8, next - top - z * 0.24, MARK);
     names.forEach((n, i) => this.t(n, x, y + z * (0.95 + i * 1.18), z));
     const pz = Math.min(z, (w - tw - u) / ((r.then.length + r.now.length + 3) * 0.6)), pu = pz * 0.6; // very long prices get smaller type rather than running into the multiple
     this.t(r.then, x, py, pz); const at = x + (r.then.length + 1) * pu; this.t('→', at, py, pz, 'mono', SOFT); this.t(r.now, at + pu * 2, py, pz, 'bold');
-    const end = at + pu * (3 + r.now.length); if (o.date !== false && end + r.date.length * u * 0.72 < x + w - tw - u) this.t(r.date, end, py, z * 0.72, 'mono', SOFT);
+    const end = at + pu * (3 + r.now.length); if (o.date !== false && !r.old && end + r.date.length * u * 0.72 < x + w - tw - u) this.t(r.date, end, py, z * 0.72, 'mono', SOFT);
     const mid = (top + next - z * 0.36) / 2;
     if (m) { this.t(m[1], x + w, mid + z * 0.1, tz, 'sign', INK, 'end'); this.t(m[2], x + w, mid + z * 0.95, z * 0.72, 'sign', INK, 'end'); } else this.t(r.times, x + w, mid + tz * 0.36, tz, 'sign', INK, 'end');
     return next;

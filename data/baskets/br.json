@@ -8,6 +8,8 @@
   {"id": "ethanol", "name": {"en": "Ethanol, 1 litre"}, "series": "br_etanol", "tier": "official", "group": "retail"},
   {"baseline": "bigmac"},
   {"id": "diesel", "name": {"en": "Diesel, 1 litre"}, "series": "br_diesel", "tier": "official", "group": "retail"},
+  {"id": "food", "name": {"en": "Basic food for a month (São Paulo)"}, "series": "br_food", "until": 2000, "tier": "official", "group": "retail"},
+  {"id": "power_br", "name": {"en": "Electricity, 100 kWh (before tax)"}, "series": "br_power", "tier": "official", "group": "retail"},
   {"id": "minwage", "name": {"en": "Minimum wage, 1 month"}, "series": "br_minwage", "tier": "official", "group": "ref"},
   {"baseline": "gold"},
   {"baseline": "usd"},

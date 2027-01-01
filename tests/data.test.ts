@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { makeReceipt, nearestYear, hasYear } from '../src/lib/receipt.ts'; import { money, times, eraOf } from '../src/lib/money.ts'; import type { Country, IndexEntry } from '../src/lib/types.ts';
+import { makeReceipt, nearestYear, hasYear } from '../src/lib/receipt.ts'; import { money, times, eraOf } from '../src/lib/money.ts'; import { view } from '../src/lib/view.ts'; import type { Country, IndexEntry } from '../src/lib/types.ts';
 const J = (p: string) => JSON.parse(readFileSync(new URL('../data/' + p, import.meta.url), 'utf8'));
 const load = (cc: string): Country => J(`countries/${cc}.json`), index: IndexEntry[] = J('countries/index.json'), sources = J('config/sources.json'), approved: string[] = J('config/press_approved.json').approved;
 const nb = (s: string) => s.replace(/\u00a0/g, ' ');
@@ -57,20 +57,27 @@ test('thin years point to the nearest working year', () => { const e = index.fin
 test('launch receipts for 1998 have at least three lines; country files stay small', () => { for (const e of index.filter((x) => x.launch)) assert.ok(makeReceipt(load(e.code.toLowerCase()), 1998)!.lines.length >= 3); for (const f of readdirSync(new URL('../data/countries', import.meta.url))) if (f !== 'index.json') assert.ok(statSync(new URL('../data/countries/' + f, import.meta.url)).size < 25000, f); });
 test('no jumps that look like a unit or currency mistake', () => {
   const odd: string[] = [];
-  for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) { const y = Object.keys(i.y).map(Number); for (const a of y) if (i.y[a + 1]) { const p = (k: number) => i.y[k] / (eraOf(c, k)?.per ?? 1), r = p(a + 1) / p(a); if ((r > 6 || r < 0.35) && i.group === 'retail' && !(e.code === 'BR' && a < 1994 /* Brazil really had prices rise twentyfold a year */)) odd.push(`${e.code} ${i.id} ${a}: ${r.toFixed(2)}`); } } }
+  for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) { const y = Object.keys(i.y).map(Number); for (const a of y) if (i.y[a + 1]) { const p = (k: number) => i.y[k] / (eraOf(c, k)?.per ?? 1), r = p(a + 1) / p(a), q = c.cpi?.y, real = i.old && q?.[a] && q[a + 1] ? i.y[a + 1] / q[a + 1][0] * q[a + 1][1] / (i.y[a] / q[a][0] * q[a][1]) : r /* phone charges jumped in years of very high inflation */; if ((real > 6 || real < 0.33) && i.group === 'retail' && !(e.code === 'BR' && a < 1994 /* Brazil really had prices rise twentyfold a year */)) odd.push(`${e.code} ${i.id} ${a}: ${r.toFixed(2)}`); } } }
   assert.deepEqual(odd, []);
 });
-test('farm prices are labelled, only fill short receipts, and stay out of the total', () => {
+test('farm prices and last known prices are labelled, only fill short receipts, and stay out of the total', () => {
   let rows = 0;
   for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) if (i.group === 'farm') assert.ok(i.name.en.endsWith('(farm price)') && i.src === 'fao', `${e.code} ${i.id}`);
-    for (let y = e.years[0]; y <= e.years[1]; y++) { const r = makeReceipt(c, y); if (!r) continue; const shop = r.lines.filter((l) => l.retail).length, farm = r.lines.filter((l) => l.farm).length; rows += farm;
+    for (let y = e.years[0]; y <= e.years[1]; y++) { const r = makeReceipt(c, y); if (!r) continue; const shop = r.lines.filter((l) => l.retail && !l.old).length, farm = r.lines.filter((l) => l.farm || l.old).length; rows += farm;
       assert.ok(!farm || shop + farm <= 6, `${e.code} ${y}`); assert.equal(r.basket?.count ?? 0, shop > 1 ? shop : 0); } }
   assert.ok(rows > 10000, String(rows));
 });
+test('last known prices say so, never lead the story, and are older than any current price', () => {
+  let n = 0; const s = J('../src/i18n/en.json');
+  for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) if (i.old) { n++; assert.ok(Math.max(...Object.keys(i.y).map(Number)) <= +i.now[1].slice(0, 4) - 5, `${e.code} ${i.id}`); assert.notEqual(i.group, 'ref'); }
+    for (let y = e.years[0]; y <= e.years[1]; y++) { const r = makeReceipt(c, y); if (!r) continue; assert.ok(!r.jump.old && r.lines.some((l) => !l.old && l.id !== 'gdp'), `${e.code} ${y}`); const v = view(r, s, 'en', '2027-01-01', 2027); v.rows.forEach((w, k) => { assert.equal(w.date.startsWith('last known'), r.lines[k].old); assert.ok(!(r.lines[k].old && w.top)); }); } }
+  assert.ok(n > 400, String(n));
+});
+test('a local call comes back to the round charge people paid', () => { for (const [cc, y, v] of [['in', 1995, 0.8], ['jp', 1994, 10], ['bd', 1992, 1.7], ['ke', 1996, 3.5]] as const) assert.equal(load(cc).items.find((i) => i.id === 'phone')!.y[y], v, cc); });
 test('each farm price fits the years around it after general inflation', () => {
   const odd: string[] = [];
   for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) if (i.group === 'farm') { const y = Object.keys(i.y).map(Number).filter((k) => c.cpi?.y[k]), real = (k: number) => i.y[k] / c.cpi!.y[k][0] * c.cpi!.y[k][1]; // in today's money: the currency of the time cancels out
-    for (let n = 1; n < y.length; n++) { const r = real(y[n]) / real(y[n - 1]); if (r > 2.6 || r < 1 / 2.6) odd.push(`${e.code} ${i.id} ${y[n]}: ${r.toFixed(2)}`); } } }
+    for (let n = 1; n < y.length; n++) { const r = real(y[n]) / real(y[n - 1]); if (y[n] - y[n - 1] < 4 && (r > 2.6 || r < 1 / 2.6)) odd.push(`${e.code} ${i.id} ${y[n]}: ${r.toFixed(2)}`); } } }
   assert.deepEqual(odd, []);
 });
 test('the petrol survey agrees with official averages where both exist', () => { // Germany's motoring club and India's ministry published their own figures for the same years

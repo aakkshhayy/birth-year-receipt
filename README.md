@@ -2,7 +2,7 @@
 
 A static website that prints a shop receipt: what things cost the year you were born, and what they cost now, in your country's money.
 
-198 countries, 10,110 receipts. No server, no cookies, no accounts.
+198 countries, 10,138 receipts. No server, no cookies, no accounts.
 
 ## Run it
 
@@ -40,11 +40,19 @@ To set it up once:
 
 To use your own domain, add it under Settings > Pages > Custom domain, then change `url` to match and push.
 
-**Limits.** GitHub Pages allows 1 GB per site and about 100 GB of traffic a month. A full build is 423 MB, and each new year adds about 8 MB. If a receipt goes viral, traffic is the limit you would meet first.
+**Limits.** GitHub Pages allows 1 GB per site and about 100 GB of traffic a month. A full build is 428 MB, and each new year adds about 8 MB. If a receipt goes viral, traffic is the limit you would meet first.
 
-**Another host.** `dist` is a plain static site, so any host that serves `page.html` at `/page` works. Cloudflare Pages also reads the security headers in `dist/_headers`, which GitHub Pages ignores. Its Free plan takes 20,000 files per site. A full build makes 19,961, and next year's data adds about 390. Set `"maxFiles": 20000` in `site.config.json` to make the build stop rather than go over.
+**Another host.** `dist` is a plain static site, so any host that serves `page.html` at `/page` works. Cloudflare Pages also reads the security headers in `dist/_headers`, which GitHub Pages ignores. Its Free plan takes 20,000 files per site. A full build now makes 20,488, so the whole site no longer fits the Free plan there. Set `"maxFiles": 20000` in `site.config.json` to make the build stop rather than go over.
 
-**Counting visits.** Put your Cloudflare Web Analytics token in `site.config.json` as `cloudflareAnalyticsToken`. Use the manual setup, and leave automatic setup off. Cloudflare's script reports the page address, which would include the country and year, so it runs in an empty frame and only ever sees `/count/home` or `/count/receipt`. The cost is that you won't see which countries are popular or which sites send visitors.
+**Visitor total.** The number at the bottom of the site comes from a small Cloudflare Worker in `counter/`, because GitHub Pages can't count. It stores one number and nothing about the visitor. Put its address in `site.config.json` as `visitorCounter`. Leave that empty and no number shows. To set it up in your own Cloudflare account, run this in the `counter` folder:
+
+```bash
+npx wrangler deploy
+```
+
+A browser is counted once, with a note in its local storage. The same person on a phone and a laptop counts twice, and someone who clears their browser counts again. People who block storage aren't counted. Cloudflare's free plan is enough for about 100,000 page views a day. Past that the number disappears until the next day, and the rest of the site keeps working.
+
+**Visit statistics.** Put your Cloudflare Web Analytics token in `site.config.json` as `cloudflareAnalyticsToken`. Use the manual setup, and leave automatic setup off. Cloudflare's script reports the page address, which would include the country and year, so it runs in an empty frame and only ever sees `/count/home` or `/count/receipt`. The cost is that you won't see which countries are popular or which sites send visitors.
 
 ## Update the data once a year
 
@@ -77,7 +85,7 @@ You also need `pdftotext` (from poppler-utils) and `unzip`.
 {"id": "bread", "name": {"en": "Bread, 1 loaf"}, "series": "xx_bread", "tier": "official", "group": "retail"}
 ```
 
-The series file holds the yearly prices, the newest price, and the id of the source in `data/config/sources.json`. Most are written by `scripts/extract.py`. For a few numbers from a document, copy the layout of `data/manual/in_postcard.json`. Use `"group": "retail"` for everyday items, which count in the total, and `"ref"` for the rest. `"farm"` is for what farmers were paid: those lines only show when a receipt has fewer than six shop items, and never count in the total.
+The series file holds the yearly prices, the newest price, and the id of the source in `data/config/sources.json`. Most are written by `scripts/extract.py`. For a few numbers from a document, copy the layout of `data/manual/in_postcard.json`. Use `"group": "retail"` for everyday items, which count in the total, and `"ref"` for the rest. `"farm"` is for what farmers were paid: those lines only show when a receipt has fewer than six shop items, and never count in the total. `"old": true` in `data/countries` marks a last known price: the source stopped publishing it, so the line says when. `scripts/build_data.py` sets it.
 
 **A country.** Every country with World Bank data is already included. To give one real shop items, add `data/baskets/<country>.json`. If it changed its currency, add the change to `scripts/make_eras.py` and run `python3 scripts/make_eras.py --verify`.
 
@@ -114,17 +122,20 @@ The prices belong to their publishers. Each one is credited on the site's source
 | [Statistics Canada, average retail prices (tables 18-10-0002 and 18-10-0245)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501) | [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) | official | Licence page not read. |
 | [Statistics Canada, average retail prices for gasoline (table 18-10-0001)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101) | [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) | official | Licence page not read. |
 | [ANP, Brazilian National Petroleum Agency, fuel price survey](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/serie-historica-do-levantamento-de-precos) | [CC BY-ND 3.0 (gov.br site content)](https://creativecommons.org/licenses/by-nd/3.0/) | official | The licence does not allow changed versions ("ND"). The site shows yearly averages worked out from monthly figures. ANP not asked. |
-| [Ipeadata, minimum wage in force](http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=1739471028) | Free to use with citation | official | Terms page not read. |
-| [Ipeadata / Central Bank of Brazil, commercial exchange rate](http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=38590) | Free to use with citation | official | Terms page not read. |
+| [Ipeadata, minimum wage in force](http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=1739471028) | Government publication, credited | official | Ipea's other sites allow copying with credit. We found no separate terms for this database. |
+| [Ipeadata / Central Bank of Brazil, commercial exchange rate](http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=38590) | Government publication, credited | official | Ipea's other sites allow copying with credit. We found no separate terms for this database. |
+| [DIEESE, cost of the basic food basket in São Paulo, through Ipeadata](http://www.ipeadata.gov.br/Default.aspx) | Published in a public government database, credited | official | We found no reuse terms from DIEESE. The figures are in Ipeadata, the Brazilian government's public database. |
+| [Ipeadata / Eletrobrás and ANEEL, average household electricity tariff](http://www.ipeadata.gov.br/Default.aspx) | Government publication, credited | official | Ipea's other sites allow copying with credit. We found no separate terms for this database. |
 | [Philippine Statistics Authority, OpenSTAT retail prices](https://openstat.psa.gov.ph/) | Open data, credited to PSA | official | The terms page would not load. |
 | [Pakistan Economic Survey, statistical supplement, tables 7.8 to 7.12](https://www.finance.gov.pk/survey_2026.html) | Government publication, credited | official | The terms page would not load. |
 | [Nigeria National Bureau of Statistics, Premium Motor Spirit Price Watch](https://nigerianstat.gov.ng/elibrary) | Government publication, credited | official | No terms found. |
 | [freefincal.com, compiled Delhi petrol price list](https://freefincal.com/india-petrol-diesel-historical-price-data/) | Copyright of the site; single figures quoted with credit | press | Copyright of the site. Used with credit; permission not asked. |
 | [Union Budget speeches and memoranda, Government of India; India Post tariff page](https://www.indiabudget.gov.in/bspeech.php) | Government publication, credited | official | No terms page read. |
-| [FAO, FAOSTAT Producer Prices](https://www.fao.org/faostat/en/#data/PP) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | official | Terms page not read. |
-| [FAO, Food Price Monitoring and Analysis](https://fpma.fao.org/giews/fpmat4/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | official | Terms page not read. |
-| [World Bank: GIZ fuel price survey (1991-2016) and Global Fuel Prices Database (today)](https://datacatalog.worldbank.org/search/dataset/0066829/global-fuel-prices-database) | [CC BY 4.0 (survey), Open Database License (database)](https://opendatacommons.org/licenses/odbl/1-0/) | official | Terms page not read. |
-| [Eurostat, Electricity prices for households (nrg_pc_204)](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table) | [CC BY 4.0 (Commission reuse policy)](https://commission.europa.eu/legal-notice_en) | official | Reuse notice not read. |
+| [FAO, FAOSTAT Producer Prices](https://www.fao.org/faostat/en/#data/PP) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | official | FAO's database terms say CC BY 4.0 unless a dataset says otherwise; known from search results, the page itself was not opened. |
+| [Eurostat, Electricity prices for households (nrg_pc_204)](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table) | [CC BY 4.0 (Commission reuse policy)](https://ec.europa.eu/eurostat/help/copyright-notice) | official | Terms read: free to reuse with credit, and changes must be stated. |
+| [FAO, Food Price Monitoring and Analysis](https://fpma.fao.org/giews/fpmat4/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | official | Covered by FAO's general database terms (CC BY 4.0) as far as we can tell. The tool shows no separate licence. |
+| [World Bank: GIZ fuel price survey (1991-2016) and Global Fuel Prices Database (today)](https://datacatalog.worldbank.org/search/dataset/0066829/global-fuel-prices-database) | [CC BY 4.0 (survey), Open Database License (database)](https://opendatacommons.org/licenses/odbl/1-0/) | official | Licences read on the World Bank's data pages. The Open Database License asks for the notice shown with the source. |
+| [International Telecommunication Union, cost of a local call, through the World Bank's WDI Archives (IT.MLT.CLCL.CD)](https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators) | [CC BY 4.0, with credit to the ITU](https://datacatalog.worldbank.org/public-licenses#cc-by) | official | Licence of the archive read on the World Bank's pages. They ask for credit to the ITU. |
 
 <!-- /licences -->
 

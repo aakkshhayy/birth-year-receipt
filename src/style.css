@@ -21,7 +21,7 @@ button{cursor:pointer;touch-action:manipulation}
 .go:hover{background:#3a302a}.go:disabled{background:#d9d4d0;color:#59514b;cursor:default}
 .link{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:.2em;text-align:left}
 .fine{font-size:13px;line-height:1.45;color:var(--soft)}
-.foot{margin-top:auto;padding:28px 20px 24px;text-align:center}.foot a{display:inline-block;padding:10px}
+.foot{margin-top:auto;padding:28px 20px 24px;text-align:center}.foot a{display:inline-block;padding:10px}.foot p{margin:0;font-size:14px}
 
 .till{position:relative;width:100%;max-width:472px;margin:0 auto}
 .case{position:relative;z-index:2;height:42px;background:var(--case)}
