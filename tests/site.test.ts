@@ -33,7 +33,12 @@ for (const [cc, name] of [['us', 'United States'], ['in', 'India'], ['de', 'Germ
 test('a page and a picture for every receipt', { skip: !built }, () => report(views.flatMap((v) => { const p = `${v.cc.toLowerCase()}/${v.year}`; return existsSync(`${D}${p}.html`) && existsSync(`${D}og/${p}.png`) ? [] : [p]; })));
 test('pages match what the browser would print', { skip: !built }, () => { for (const v of views.filter((_, i) => i % 97 === 0)) assert.ok(readFileSync(`${D}${v.cc.toLowerCase()}/${v.year}.html`, 'utf8').includes(receiptHtml(v, s, { printing: true, base })), `${v.cc} ${v.year}`); });
 test('no cookies, storage or outside requests', { skip: !built }, () => {
-  const js = readdirSync(D + 'a').map((f) => readFileSync(D + 'a/' + f, 'utf8')).join(''); assert.doesNotMatch(js, /document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon/);
+  const js = readdirSync(D + 'a').map((f) => readFileSync(D + 'a/' + f, 'utf8')).join(''), counter: string = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8')).visitorCounter;
+  // the visitor total may keep one note, "counted", so a browser is counted once. Nothing else may be saved, and without a counter not even that.
+  const note = /localStorage\.(getItem\([`'"]counted[`'"]\)|setItem\([`'"]counted[`'"],[`'"]1[`'"]\))/g; assert.equal([...js.matchAll(note)].length, counter ? 2 : 0);
+  assert.doesNotMatch(js.replace(note, ''), /document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket/);
+  const connect = /connect-src ([^;"]+)/.exec(readFileSync(D + '_headers', 'utf8'))![1].trim().split(/\s+/).filter((x) => x !== "'self'"); assert.deepEqual(connect.map((x) => x.replace(/\/$/, '')), counter ? [counter.replace(/\/$/, '')] : []);
+  if (counter) assert.match(readFileSync(D + 'sources.html', 'utf8'), /A one-word note saved in your browser stops us counting you twice/);
   const h = readFileSync(D + 'in/1998.html', 'utf8'); assert.doesNotMatch(h, /cloudflareinsights/); for (const m of h.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)) assert.ok(['https://x.com', 'https://wa.me'].includes(m[1]) || h.includes(`rel="canonical" href="${m[1]}`), m[1]);
 });
 
