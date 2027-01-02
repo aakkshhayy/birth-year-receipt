@@ -9,9 +9,8 @@ import argparse, concurrent.futures as cf, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser(); ap.add_argument('--into', default=str(ROOT / 'data/raw')); ap.add_argument('--refresh', action='store_true'); ap.add_argument('--only'); A = ap.parse_args(); RAW = Path(A.into)
-UA = 'Mozilla/5.0 (compatible; dataset-build)'; NAMED = ('adac.de', 'ffa.de', 'insee.fr', 'gov.br', 'muenchen.de', 'finance.gov.pk')  # the rest get curl's own name, which FRED, EIA and the RBI prefer
+UA = 'Mozilla/5.0 (compatible; dataset-build)'; NAMED = ('insee.fr', 'gov.br', 'muenchen.de', 'finance.gov.pk')  # the rest get curl's own name, which FRED, EIA and the RBI prefer
 WB = 'https://api.worldbank.org/v2/country/all/indicator/{}?format=json&per_page=20000&date=1960:2030'
-ANP = 'https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/shlp'
 INSEE = '000442423 000442615 000442627 000442764 000442765 000442780 000442781 000442795 000641376 000641381 000641388 000641394 000641464 000641467 000642138 000670987 000806958 010533881 010533883'
 FRED = 'APU0000702111 APU0000703112 APU0000704111 APU0000706111 APU0000708111 APU0000709112 APU0000710411 APU0000711211 APU0000712112 APU0000713111 APU0000715211 APU0000717311 APU0000720111 APU000072610 APU000074714'
 FILES = {**{f'worldbank/{i}.json': WB.format(i) for i in ('FP.CPI.TOTL', 'NY.GDP.PCAP.CN', 'NY.GDP.PCAP.CD', 'PA.NUS.FCRF', 'NY.GDP.DEFL.ZS')},
@@ -27,10 +26,8 @@ FILES = {**{f'worldbank/{i}.json': WB.format(i) for i in ('FP.CPI.TOTL', 'NY.GDP
  'ons/mm23.csv': 'https://www.ons.gov.uk/file?uri=/economy/inflationandpriceindices/datasets/consumerpriceindices/current/mm23.csv',
  **{f'statcan/{z}.zip': f'https://www150.statcan.gc.ca/n1/tbl/csv/{z}-eng.zip' for z in ('18100001', '18100002', '18100245')},
  'insee/series.xml': 'https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/' + INSEE.replace(' ', '+'),
- 'adac/kraftstoffpreise.html': 'https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/deutschland/kraftstoffpreisentwicklung/',
  'munich/oktoberfestbierpreis19852025.csv': 'https://opendata.muenchen.de/dataset/8d6c8251-7956-4f92-8c96-f79106aab828/resource/52fda541-c4dd-4eb6-8f2a-84ca24ffe775/download/oktoberfestbierpreis19852025.csv',
- 'anp/mensal-brasil-2001-a-2012.xlsx': f'{ANP}/2001-2012/mensal-brasil-2001-a-2012.xlsx', 'anp/mensal-brasil-desde-jan2013.xlsx': f'{ANP}/mensal/mensal-brasil-desde-jan2013.xlsx',
- **{f'ipea/{f}.json': f"https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='{c}')" for f, c in (('salmin_s', 'MTE12_SALMIN12'), ('BM12_ERV12', 'BM12_ERV12'), ('CBSP12', 'DIEESE12_CBSP12'), ('CEETRES12', 'ELETRO12_CEETRES12'))},
+ **{f'ipea/{f}.json': f"https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='{c}')" for f, c in (('salmin_s', 'MTE12_SALMIN12'), ('BM12_ERV12', 'BM12_ERV12'), ('CEETRES12', 'ELETRO12_CEETRES12'))},
  'ppac/rsp_delhi_to_2017.html': 'https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-at-delhi-up-to-15-6-2017',
  'ppac/rsp_metro_since_2017.html': 'https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-in-metro-cities-since-16-6-2017',
  'rbi/table_23212.html': 'https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23212',  # the same table a year earlier
@@ -54,9 +51,6 @@ text = lambda p: (RAW / p).read_text(errors='replace') if (RAW / p).exists() els
 if not only or 'ppac' in only:  # today's metro prices: the file name holds the date
     m = re.search(r'https://ppac\.gov\.in/uploads/page-images/[^"]*DailyPriceMSHSD_Metro[^"]*\.pdf', text('ppac/rsp_metro_since_2017.html'))
     get('ppac/metro_daily_latest.pdf', m[0]) if m else bad.append(('ppac/metro_daily_latest.pdf', 'link not found on the page', ''))
-if not only or 'ffa' in only:
-    get('ffa/marktdaten.html', 'https://www.ffa.de/marktdaten.html')
-    for h in sorted(set(re.findall(r'href="([^"]*(?:1-Kinoergebnis|1%20Kino-)[^"]*\.pdf)"', text('ffa/marktdaten.html')))): get('ffa/pdf/' + h.split('/')[-1].replace('%20', '_'), 'https://www.ffa.de/' + h.lstrip('/'))
 if (not only or 'pakfin' in only) and (RAW / 'pakfin/s0809.zip').exists():
     d = RAW / 'pakfin/x_s0809'; d.mkdir(exist_ok=True); subprocess.run(['unzip', '-q', '-o', '-j', str(RAW / 'pakfin/s0809.zip'), '-d', str(d)])
     for a, b in ((d / 'Chapter_7.pdf', d / 'c7.txt'), (RAW / 'pakfin/supplement_2025-26.pdf', RAW / 'pakfin/supplement_2025-26.txt')): subprocess.run(['pdftotext', '-layout', str(a), str(b)])

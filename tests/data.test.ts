@@ -17,6 +17,7 @@ const KNOWN: [string, string, number, number, number?][] = [
   ['gb', 'bread', 1998, 0.51], ['gb', 'petrol', 1998, 0.65], ['gb', 'pint', 1998, 1.89],
   ['in', 'petrol', 2010, 51.45], ['in', 'gold10', 1998, 4268.17], ['in', 'silver', 1998, 7855.33], ['in', 'postcard', 1975, 0.15], ['in', 'postcard', 1998, 0.25],
   ['jp', 'cinema', 1998, 1825], ['jp', 'postcard', 1998, 50], ['jp', 'haircut', 1975, 1430], ['jp', 'bread', 1975, 238],
+  ['de', 'mass', 1998, 5.6 * 1.95583, 0.001], ['de', 'mass', 2010, 8.79],
   ['fr', 'baguette', 2010, 3.35, 0.12], ['fr', 'baguette', 1998, 2.45 * 6.55957, 0.01], ['fr', 'petrol', 1998, 0.93 * 6.55957, 0.01],
   ['ca', 'milk', 1998, 1.42, 0.01], ['ca', 'bread', 1998, 1.31, 0.01],
   ['br', 'minwage', 1998, 130], ['br', 'minwage', 2010, 510], ['br', 'minwage', 1975, 532.8, 0.01],
@@ -31,7 +32,7 @@ const row = (cc: string, y: number, id: string) => { const c = load(cc), r = mak
 test('India receipt: rupee sign, lakh grouping', () => { assert.equal(row('in', 2000, 'gold10'), '₹4,473.60'); assert.equal(today('in', 118421), '₹1,18,421'); assert.equal(today('in', 235929), '₹2,35,929'); });
 test('US receipt: dollars, comma groups, two decimals', () => { assert.equal(row('us', 1998, 'gold'), '$294.00'); assert.equal(today('us', 3442), '$3,442.00'); });
 test('Germany receipt: marks then, euros now, comma decimals, sign last', () => { assert.equal(row('de', 1998, 'mass'), '10,95 DM'); assert.equal(today('de', 15.33), '15,33 €'); assert.equal(today('de', 1184.2), '1.184,20 €'); assert.equal(makeReceipt(load('de'), 1998)!.era!.name, 'Deutsche Marks'); });
-test('Germany uses euros from 2002', () => { assert.equal(eraOf(load('de'), 2001)!.code, 'DEM'); assert.equal(eraOf(load('de'), 2002), null); });
+test('Germany uses euros from 2002', () => { assert.equal(eraOf(load('de'), 2001)!.code, 'DEM'); assert.equal(eraOf(load('de'), 2002), null); assert.equal(row('de', 2010, 'mass'), '8,79 €'); });
 test('Japan receipt: yen, no decimals', () => { assert.equal(row('jp', 1998, 'cinema'), '¥1,825'); assert.equal(row('jp', 1998, 'petrol'), '¥100'); assert.equal(today('jp', 1933), '¥1,933'); });
 test('France: multiple goes through the official rate', () => { const r = makeReceipt(load('fr'), 1998)!, l = r.lines.find((x) => x.id === 'baguette')!; assert.equal(r.era!.code, 'FRF'); assert.ok(Math.abs(l.times - l.now / 2.45) < 0.01); });
 test('Türkiye 1998: old lira then, new lira now, readable', () => { const c = load('tr'), r = makeReceipt(c, 1998)!; assert.equal(r.era!.name, 'old Turkish lira'); const l = r.lines.find((x) => x.id === 'usd')!; assert.equal(nb(money(l.then, c, r.era)), 'TL 260.724'); assert.ok(Math.abs(l.times / (l.now / 0.260724) - 1) < 1e-4); });
@@ -74,14 +75,19 @@ test('last known prices say so, never lead the story, and are older than any cur
   assert.ok(n > 400, String(n));
 });
 test('a local call comes back to the round charge people paid', () => { for (const [cc, y, v] of [['in', 1995, 0.8], ['jp', 1994, 10], ['bd', 1992, 1.7], ['ke', 1996, 3.5]] as const) assert.equal(load(cc).items.find((i) => i.id === 'phone')!.y[y], v, cc); });
+test('sources without clear reuse terms stay out: the owner had them removed', () => {
+  const gone = ['adac', 'ffa', 'anp', 'dieese', 'press_in_petrol']; for (const g of gone) assert.ok(!(g in sources), g); assert.deepEqual(approved, []);
+  for (const e of index) for (const i of load(e.code.toLowerCase()).items) assert.ok(!gone.includes(i.src) && i.tier === 'official', `${e.code} ${i.id}`);
+  for (const d of ['series', 'manual']) for (const f of readdirSync(new URL(`../data/${d}`, import.meta.url))) assert.doesNotMatch(readFileSync(new URL(`../data/${d}/${f}`, import.meta.url), 'utf8'), /"src": ?"(adac|ffa|anp|dieese|press_in_petrol)"/, f);
+});
 test('each farm price fits the years around it after general inflation', () => {
   const odd: string[] = [];
   for (const e of index) { const c = load(e.code.toLowerCase()); for (const i of c.items) if (i.group === 'farm') { const y = Object.keys(i.y).map(Number).filter((k) => c.cpi?.y[k]), real = (k: number) => i.y[k] / c.cpi!.y[k][0] * c.cpi!.y[k][1]; // in today's money: the currency of the time cancels out
     for (let n = 1; n < y.length; n++) { const r = real(y[n]) / real(y[n - 1]); if (y[n] - y[n - 1] < 4 && (r > 2.6 || r < 1 / 2.6)) odd.push(`${e.code} ${i.id} ${y[n]}: ${r.toFixed(2)}`); } } }
   assert.deepEqual(odd, []);
 });
-test('the petrol survey agrees with official averages where both exist', () => { // Germany's motoring club and India's ministry published their own figures for the same years
-  const p = J('series/_pump.json');
+test('the petrol survey agrees with official averages where both exist', () => { // the EU's yearly average for Germany, and the Delhi price India's ministry lists for November 2010
+  const p = J('series/_pump.json'); for (const [cc, y, official] of [['IND', '2010', 52.59], ['DEU', '2010', 1.391]] as const) { const r = p[cc].petrol[y] * (cc === 'IND' ? 45.0 : 0.7335) / official; assert.ok(r > 0.9 && r < 1.15, `${cc}: ${r}`); }
   for (const [cc, v] of Object.entries<any>(p)) if (v.now?.month === '2016-11') assert.ok(Math.abs(v.now.off) <= 0.2, cc);
 });
 test('small amounts of money without cents keep their decimals', () => { const c = load('tr'); assert.equal(nb(money(2.143, c, eraOf(c, 1975))), 'TL 2,14'); assert.equal(nb(money(14.44, c, eraOf(c, 1975))), 'TL 14'); assert.equal(nb(money(5, c, eraOf(c, 1975))), 'TL 5'); });

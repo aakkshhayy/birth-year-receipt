@@ -186,40 +186,6 @@ def germany():
         r = r if len(r) > 1 else re.split('[;,]', r[0]) if r else []
         if r and re.fullmatch(r'\d{4}', r[0]): v[r[0]] = num(r[-1] if len(r) == 2 else r[1])
     save('de_mass', 'munich', 'EUR', 'average price at that year\'s Oktoberfest', v)
-    dm, eu = {}, {}
-    t = subprocess.run(['pdftotext', '-layout', str(RAW / 'ffa/pdf/Kinojahr_1967_bis_2001.pdf'), '-'], capture_output=True, text=True).stdout
-    for l in t.split('\n'):
-        m = re.match(r'\s*(19[78]\d|199\d|2000)\s.*?(\d+,\d\d)\s*$', l)
-        if m: dm[m[1]] = num(m[2].replace(',', '.'))
-    for f in sorted(glob.glob(str(RAW / 'ffa/pdf/*.pdf'))):
-        t = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True).stdout
-        n = re.search(r'(20\d\d)(?:_\d|\.pdf)', f)
-        if not n or 'Kinojahr' in f or n[1] == '2000': continue
-        l = next((l for l in t.split('\n') if re.search('eintrittspreis', l, re.I) and re.search(r'\d,\d', l)), None)
-        q = re.search(r'(\d+,\d+)', re.sub(r'(?i).*eintrittspreis[^\d]*?(?:in €)?\d?(?=\s)', '', l)) if l else None
-        if q: eu[n[1]] = num(q[1].replace(',', '.'))
-    # the 2004 leaflet states 2003 and 2004; the yearly leaflet's first column is always its own year
-    t = subprocess.run(['pdftotext', '-layout', str(RAW / 'ffa/pdf/Kinoergebnis_2014.pdf'), '-'], capture_output=True, text=True).stdout
-    l = next(l for l in t.split('\n') if re.search('eintrittspreis', l, re.I)); c = [num(x.replace(',', '.')) for x in re.findall(r'\d+,\d+', l)]
-    eu['2014'], eu['2013'] = c[0], c[1]
-    save('de_cinema_dm', 'ffa', 'DEM', 'yearly average ticket price', dm, {'v': eu[max(eu)], 'd': max(eu), 'c': 'EUR'}); save('de_cinema', 'ffa', 'EUR', 'yearly average ticket price', eu)
-    s = (RAW / 'adac/kraftstoffpreise.html').read_text(errors='replace')
-    pf, eur, now = {'super': {}, 'diesel': {}}, {'super': {}, 'diesel': {}}, {}; y = None
-    for tr in re.findall(r'<tr.*?</tr>', s, re.S):
-        c = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x))).strip() for x in re.findall(r'<t[dh].*?</t[dh]>', tr, re.S)]
-        if not c: continue
-        h = re.search(r'preisentwicklung (\d{4})', c[0])
-        if h: y = h[1]; continue
-        v = [num(x.replace('.', '').replace(',', '.')) for x in c[1:]]
-        if re.fullmatch(r'19\d\d', c[0]) and len(v) == 3: pf['super'][c[0]] = v[1] / 100; pf['diesel'][c[0]] = v[2] / 100
-        k = 'super' if c[0] in ('Super', 'Super E10') else 'diesel' if c[0] == 'Diesel' else None
-        if k and y and len(v) == 13:
-            if v[12]: (pf if y < '2002' else eur)[k][y] = v[12] / 100
-            for i, x in enumerate(v[:12]):
-                if x and y > now.get(k, ('0',))[0][:4] or x and now[k][0][:4] == y: now[k] = (f'{y}-{i + 1:02d}', x if x < 10 else x / 100)  # 2026 is printed in euros, earlier years in cents
-    for k in ('super', 'diesel'):
-        n = {'v': now[k][1], 'd': now[k][0], 'c': 'EUR'}
-        save(f'de_adac_{k}_dm', 'adac', 'DEM', 'yearly average', pf[k], n); save(f'de_adac_{k}', 'adac', 'EUR', 'yearly average', eur[k], n)
 # ---------- France ----------
 def france():
     s = (RAW / 'insee/series.xml').read_text(); S = {}
@@ -263,8 +229,6 @@ def brazil():
         d = r['VALDATA'][:7]
         if r['VALVALOR'] is not None and d <= TODAY[:7]: m[d] = r['VALVALOR']
     k = max(m); save('br_minwage', 'ipea', 'BRL', 'minimum monthly wage in force in July', {y: m[f'{y}-07'] for y in range(1941, YEAR + 1) if f'{y}-07' in m}, {'v': m[k], 'd': k})
-    f = {r['VALDATA'][:7]: r['VALVALOR'] for r in json.loads((RAW / 'ipea/CBSP12.json').read_text())['value'] if r['VALVALOR'] and r['VALDATA'][:7] <= TODAY[:7]}; k = max(f)  # July, like the wage: a yearly average would mix currencies
-    save('br_food', 'dieese', 'THEN', 'cost in July, in the money of that July', {y: f[f'{y}-07'] for y in range(1959, YEAR + 1) if f'{y}-07' in f}, {'v': f[k], 'd': k})
     p = defaultdict(list); l = {}
     for r in json.loads((RAW / 'ipea/CEETRES12.json').read_text())['value']:
         if r['VALVALOR'] and '1995' <= r['VALDATA'][:7] <= TODAY[:7]: p[r['VALDATA'][:4]].append(r['VALVALOR'] / 10); l[r['VALDATA'][:7]] = r['VALVALOR'] / 10
@@ -274,17 +238,6 @@ def brazil():
     for r in json.loads((RAW / 'ipea/BM12_ERV12.json').read_text())['value']:
         if r['VALVALOR'] and r['VALDATA'][:7] <= TODAY[:7]: fx[r['VALDATA'][:4]].append(r['VALVALOR'])
     save('br_usd', 'ipea_fx', 'BRL', 'average of the twelve monthly average rates', {y: sum(v) / 12 for y, v in fx.items() if len(v) == 12 and y < TODAY[:4]})
-    S = defaultdict(dict)
-    for f in ('mensal-brasil-2001-a-2012.xlsx', 'mensal-brasil-desde-jan2013.xlsx'):
-        rows = list(openpyxl.load_workbook(RAW / 'anp' / f, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
-        h = next(i for i, r in enumerate(rows) if any(str(c).strip().upper() == 'PRODUTO' for c in r)); H = [re.sub(r'\s+', ' ', str(c or '')).strip().upper().replace('Ç', 'C').replace('É', 'E') for c in rows[h]]
-        ip, iv, im = H.index('PRODUTO'), H.index('PRECO MEDIO REVENDA'), next(i for i, c in enumerate(H) if c.startswith('M'))
-        for r in rows[h + 1:]:
-            if r[ip] and isinstance(r[im], (dt.datetime, dt.date)) and num(r[iv]): S[str(r[ip]).strip().upper()][str(r[im])[:7]] = num(r[iv])
-    print('   ', {k: (min(v), max(v)) for k, v in S.items()})
-    for id, p in (('gasolina', ('GASOLINA COMUM',)), ('etanol', ('ETANOL HIDRATADO', 'ETANOL HIDRATADO COMUM', 'ALCOOL HIDRATADO')), ('gas13', ('GLP',)), ('diesel', ('OLEO DIESEL', 'ÓLEO DIESEL'))):
-        m = {}; [m.update(S.get(q, {})) for q in p]
-        if m: monthly('br_' + id, 'anp', 'BRL', m)
 # ---------- Philippines ----------
 def philippines():
     def t(f):

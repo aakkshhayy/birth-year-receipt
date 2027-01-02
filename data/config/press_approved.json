@@ -1,10 +1,4 @@
 {
- "_about": "Press items the owner has approved (1 January 2027), as CC/item id. Anything not listed stays off the site. Nigeria was turned down: its two sources contradict each other.",
- "approved": [
-  "IN/petrol_press",
-  "DE/petrol_press",
-  "DE/petrol_press2",
-  "DE/diesel_press",
-  "DE/diesel_press2"
- ]
+ "_about": "Press items the owner has approved, as CC/item id. Anything not listed stays off the site. There are none: on 2 January 2027 the owner had every item without clear reuse terms taken out.",
+ "approved": []
 }

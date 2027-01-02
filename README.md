@@ -2,7 +2,7 @@
 
 A static website that prints a shop receipt: what things cost the year you were born, and what they cost now, in your country's money.
 
-198 countries, 10,138 receipts. No server, no cookies, no accounts.
+198 countries, 10,137 receipts. No server, no cookies, no accounts.
 
 ## Run it
 
@@ -74,7 +74,7 @@ You also need `pdftotext` (from poppler-utils) and `unzip`.
 
 - The fetch script lists anything it couldn't download. Some sites refuse automated downloads. Open the page in a browser and save it under `data/raw` with the name shown.
 - A few addresses change every year: the World Bank gold file, the RBI gold table, the Pakistan supplement and the Oktoberfest file. They're at the top of `scripts/fetch/all.py`. The World Bank fuel file is at the top of `scripts/fetch/more.py`.
-- Numbers in `data/manual` were copied by hand from documents. Each file names its document. India's postcard and letter prices and its press-reported petrol prices are there.
+- Numbers in `data/manual` were copied by hand from documents. Each file names its document. India's postcard and letter prices are there.
 - Two sources for the same item are only joined if they agree within 7% in the years they share.
 
 ## Add or change things
@@ -89,13 +89,13 @@ The series file holds the yearly prices, the newest price, and the id of the sou
 
 **A country.** Every country with World Bank data is already included. To give one real shop items, add `data/baskets/<country>.json`. If it changed its currency, add the change to `scripts/make_eras.py` and run `python3 scripts/make_eras.py --verify`.
 
-**Press-reported items.** They only appear if their id is in `data/config/press_approved.json`. On now: ADAC's petrol and diesel prices for Germany (up to 2004) and freefincal's petrol prices for Delhi (1989 to 2001). The sources page marks them as press. To turn one off, delete its id, run `python3 scripts/build_data.py` and build again.
+**Press-reported items.** They only appear if their id is in `data/config/press_approved.json`. There are none now. The sources page would mark them as press. After changing the list, run `python3 scripts/build_data.py` and build again.
 
 **A language.** Copy `src/i18n/en.json` and translate it. Item and country names take more languages next to `"en"`. The code reads both, but the build makes only the English site today. A second language needs its own addresses, and those pages count towards the file limit.
 
 ## Licences
 
-The prices belong to their publishers. Each one is credited on the site's sources page. All of them are public web pages. The owner decided on 1 January 2027 to launch without asking the sources for permission. The last column records what is known about each source's terms. If a source ever objects, take its item out of `data/baskets/` (or its id out of `data/config/press_approved.json`), run `python3 scripts/build_data.py` and build again.
+The prices belong to their publishers. Each one is credited on the site's sources page. All of them are public web pages. The owner decided on 1 January 2027 to launch without asking the sources for permission, and on 2 January to take out five whose terms were missing or didn't allow this use: ADAC, the German film board (FFA), Brazil's fuel agency (ANP), DIEESE and freefincal. The last column records what is known about each source's terms. If a source ever objects, take its item out of `data/baskets/` (or its id out of `data/config/press_approved.json`), run `python3 scripts/build_data.py` and build again.
 
 <!-- licences -->
 
@@ -115,21 +115,16 @@ The prices belong to their publishers. Each one is credited on the site's source
 | [Petroleum Planning & Analysis Cell, Government of India](https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-at-delhi-up-to-15-6-2017) | Government publication, credited | official | No terms page found. |
 | [Reserve Bank of India, Handbook of Statistics on Indian Economy](https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23860) | [May be reproduced accurately with acknowledgement](https://www.rbi.org.in/Scripts/Disclaimer.aspx) | official | Terms read, fine with credit |
 | [Statistics Bureau of Japan, Retail Price Survey](https://www.stat.go.jp/english/data/kouri/index.html) | [Free to reuse with citation](https://www.stat.go.jp/english/info/riyou.html) | official | Terms read, fine with credit |
-| [German Federal Film Board (FFA), cinema results](https://www.ffa.de/marktdaten.html) | [Factual figures, credited to FFA; no reuse licence stated](https://www.ffa.de/impressum.html) | official | The site states no reuse licence. |
 | [City of Munich, Oktoberfest open data](https://opendata.muenchen.de/dataset/oktoberfest) | [Data licence Germany, attribution 2.0](https://www.govdata.de/dl-de/by-2-0) | official | Terms read, fine with credit |
-| [ADAC, fuel price development since 1950](https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/deutschland/kraftstoffpreisentwicklung/) | Copyright ADAC; single figures quoted with credit | press | Copyright ADAC. Used with credit; permission not asked. |
 | [INSEE, average retail prices (BDM)](https://www.insee.fr/fr/statistiques/series/102342213) | [Licence Ouverte / Open Licence 2.0](https://www.insee.fr/fr/information/2381863) | official | Licence page not read. |
 | [Statistics Canada, average retail prices (tables 18-10-0002 and 18-10-0245)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501) | [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) | official | Licence page not read. |
 | [Statistics Canada, average retail prices for gasoline (table 18-10-0001)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101) | [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) | official | Licence page not read. |
-| [ANP, Brazilian National Petroleum Agency, fuel price survey](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/serie-historica-do-levantamento-de-precos) | [CC BY-ND 3.0 (gov.br site content)](https://creativecommons.org/licenses/by-nd/3.0/) | official | The licence does not allow changed versions ("ND"). The site shows yearly averages worked out from monthly figures. ANP not asked. |
 | [Ipeadata, minimum wage in force](http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=1739471028) | Government publication, credited | official | Ipea's other sites allow copying with credit. We found no separate terms for this database. |
 | [Ipeadata / Central Bank of Brazil, commercial exchange rate](http://www.ipeadata.gov.br/ExibeSerie.aspx?serid=38590) | Government publication, credited | official | Ipea's other sites allow copying with credit. We found no separate terms for this database. |
-| [DIEESE, cost of the basic food basket in São Paulo, through Ipeadata](http://www.ipeadata.gov.br/Default.aspx) | Published in a public government database, credited | official | We found no reuse terms from DIEESE. The figures are in Ipeadata, the Brazilian government's public database. |
 | [Ipeadata / Eletrobrás and ANEEL, average household electricity tariff](http://www.ipeadata.gov.br/Default.aspx) | Government publication, credited | official | Ipea's other sites allow copying with credit. We found no separate terms for this database. |
 | [Philippine Statistics Authority, OpenSTAT retail prices](https://openstat.psa.gov.ph/) | Open data, credited to PSA | official | The terms page would not load. |
 | [Pakistan Economic Survey, statistical supplement, tables 7.8 to 7.12](https://www.finance.gov.pk/survey_2026.html) | Government publication, credited | official | The terms page would not load. |
 | [Nigeria National Bureau of Statistics, Premium Motor Spirit Price Watch](https://nigerianstat.gov.ng/elibrary) | Government publication, credited | official | No terms found. |
-| [freefincal.com, compiled Delhi petrol price list](https://freefincal.com/india-petrol-diesel-historical-price-data/) | Copyright of the site; single figures quoted with credit | press | Copyright of the site. Used with credit; permission not asked. |
 | [Union Budget speeches and memoranda, Government of India; India Post tariff page](https://www.indiabudget.gov.in/bspeech.php) | Government publication, credited | official | No terms page read. |
 | [FAO, FAOSTAT Producer Prices](https://www.fao.org/faostat/en/#data/PP) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | official | FAO's database terms say CC BY 4.0 unless a dataset says otherwise; known from search results, the page itself was not opened. |
 | [Eurostat, Electricity prices for households (nrg_pc_204)](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table) | [CC BY 4.0 (Commission reuse policy)](https://ec.europa.eu/eurostat/help/copyright-notice) | official | Terms read: free to reuse with credit, and changes must be stated. |
