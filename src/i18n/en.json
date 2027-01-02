@@ -173,7 +173,7 @@
   ],
   "countingOn": "We count visits with Cloudflare Web Analytics. It runs in an empty frame, so it can't see the country or year.",
   "totalOn": "We show a total number of visitors. On your first visit your browser asks our counter to add one. It sends no country, year, page address or ID. A one-word note saved in your browser stops us counting you twice. It is not a cookie.",
-  "visits": "{n} visitors so far",
+  "visits": "Visitors so far: {n}",
   "countingOff": "We don't run any visit counter.",
   "pressNone": "There are none on the site right now.",
   "pressSome": "On the site now: {list}.",

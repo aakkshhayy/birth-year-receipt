@@ -1,6 +1,6 @@
 {
   "url": "https://aakkshhayy.github.io/birth-year-receipt",
   "cloudflareAnalyticsToken": "",
-  "visitorCounter": "",
+  "visitorCounter": "https://birth-year-receipt-counter.worldplays.workers.dev",
   "maxFiles": 100000
 }
